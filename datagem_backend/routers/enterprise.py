@@ -1,13 +1,13 @@
 import secrets
 import json
 from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Header
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
 from database import database, models
-from auth.security import get_current_active_user, get_password_hash
+from auth.security import get_current_active_user, get_password_hash, verify_password
 from utils.email_utils import send_transactional_email, send_anomaly_alert, send_weekly_executive_digest
 
 router = APIRouter(prefix="/enterprise", tags=["Enterprise Multi-Tenancy & Reporting"])
@@ -106,6 +106,11 @@ def invite_workspace_member(
     db: Session = Depends(database.get_db)
 ):
     """Invites a team member with role-based access control (RBAC)."""
+    # Check that requesting user is an admin or owner
+    membership = db.query(models.WorkspaceMember).filter(models.WorkspaceMember.user_id == current_user.id).first()
+    if membership and membership.role.lower() not in ["admin", "owner"]:
+        raise HTTPException(status_code=403, detail="Only workspace administrators can invite team members")
+
     # Verify user exists or provision invitation
     target = db.query(models.User).filter(models.User.email == payload.email).first()
     if not target:
@@ -186,11 +191,32 @@ def create_shareable_report(
     }
 
 @router.get("/reports/shared/{token}")
-def get_public_report(token: str, db: Session = Depends(database.get_db)):
-    """Retrieves a public shareable report without requiring authentication."""
+def get_public_report(
+    token: str,
+    password: Optional[str] = None,
+    x_report_password: Optional[str] = Header(None),
+    db: Session = Depends(database.get_db)
+):
+    """Retrieves a public shareable report. If password protected, requires the correct password."""
     report = db.query(models.SharedReport).filter(models.SharedReport.share_token == token).first()
     if not report:
         raise HTTPException(status_code=404, detail="Shared report not found or expired")
+
+    has_pass = bool(report.password_hash)
+    provided_password = x_report_password or password
+
+    if has_pass:
+        if not provided_password or not verify_password(provided_password, report.password_hash):
+            return {
+                "title": report.title,
+                "summary": None,
+                "chart_json": None,
+                "views": report.views_count,
+                "created_at": report.created_at.isoformat() if report.created_at else None,
+                "has_password": True,
+                "locked": True,
+                "message": "This report is password protected. Please provide the report password."
+            }
 
     report.views_count = (report.views_count or 0) + 1
     db.commit()
@@ -201,7 +227,8 @@ def get_public_report(token: str, db: Session = Depends(database.get_db)):
         "chart_json": report.chart_json,
         "views": report.views_count,
         "created_at": report.created_at.isoformat() if report.created_at else None,
-        "has_password": bool(report.password_hash)
+        "has_password": has_pass,
+        "locked": False
     }
 
 @router.post("/watchdog/trigger-test-alert")

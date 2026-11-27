@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import './Canvas.css'; // Assuming basic CSS for styling
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import './Canvas.css';
 
 const Canvas = ({ artifacts }) => {
   const [selectedArtifact, setSelectedArtifact] = useState(null);
@@ -25,11 +27,13 @@ const Canvas = ({ artifacts }) => {
           <div>
             <h2>{selectedArtifact.title}</h2>
             <div className="artifact-content">
-              {/* Render artifact content based on type */}
+              {/* Render artifact content securely based on type */}
               {selectedArtifact.type === 'code' ? (
                 <pre><code>{selectedArtifact.content}</code></pre>
               ) : selectedArtifact.type === 'markdown' ? (
-                <div dangerouslySetInnerHTML={{ __html: selectedArtifact.content }} />
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                  {selectedArtifact.content || ''}
+                </ReactMarkdown>
               ) : (
                 <p>{selectedArtifact.content}</p>
               )}

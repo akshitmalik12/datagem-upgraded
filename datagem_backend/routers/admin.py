@@ -26,7 +26,11 @@ class StatusUpdateRequest(BaseModel):
 class DeleteUserRequest(BaseModel):
     email: str
 
-ADMIN_EMAILS = ["aakshitmalik@gmail.com", "akshitmalik1203@gmail.com"]
+ADMIN_EMAILS = [
+    e.strip().lower() 
+    for e in os.getenv("ADMIN_EMAILS", "aakshitmalik@gmail.com,akshitmalik1203@gmail.com").split(",") 
+    if e.strip()
+]
 
 def verify_admin(current_user: models.User):
     if not current_user or current_user.email.strip().lower() not in ADMIN_EMAILS:

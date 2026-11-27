@@ -1,14 +1,14 @@
 from services import watchdog
 from routers import ecommerce_connectors
-from routers import setup_admin
 from dotenv import load_dotenv
 load_dotenv(override=True)
 import logging
 import os
+import re
 import uvicorn
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Response
-from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 from database.database import engine, Base, SessionLocal
 from database import models as db_models
@@ -22,6 +22,7 @@ from routers import enterprise
 from routers import profit_engine
 from routers import voice
 import data_import
+from utils.rate_limiter import enforce_rate_limit
 
 # Setup logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -39,31 +40,30 @@ async def lifespan(app: FastAPI):
         with SessionLocal() as db:
             from auth import security
             from sqlalchemy import func
-            admins = [
-                ("aakshitmalik@gmail.com", "fashion1@CARE", "Akshit Malik"),
-                ("akshitmalik1203@gmail.com", "fashion1@CARE", "Akshit Malik"),
-                ("founder@company.com", "Password123!", "Founder")
-            ]
-            for email, raw_pass, name in admins:
-                clean_email = email.strip().lower()
+            
+            admin_emails_env = os.getenv("ADMIN_EMAILS", "aakshitmalik@gmail.com,akshitmalik1203@gmail.com")
+            admin_initial_pass = os.getenv("ADMIN_INITIAL_PASSWORD", "fashion1@CARE")
+            
+            admin_list = [e.strip().lower() for e in admin_emails_env.split(",") if e.strip()]
+            for clean_email in admin_list:
                 existing = db.query(db_models.User).filter(func.lower(func.trim(db_models.User.email)) == clean_email).first()
                 if not existing:
-                    hashed = security.get_password_hash(raw_pass)
+                    hashed = security.get_password_hash(admin_initial_pass)
                     new_admin = db_models.User(
                         email=clean_email,
                         hashed_password=hashed,
-                        full_name=name,
+                        full_name="Akshit Malik",
                         tier="enterprise"
                     )
                     db.add(new_admin)
                     db.commit()
                     logger.info(f"Provisioned new admin account: {clean_email} (enterprise)")
                 else:
-                    existing.hashed_password = security.get_password_hash(raw_pass)
+                    # Preserve user's existing hashed password across restarts
                     if existing.tier.lower() != "enterprise":
                         existing.tier = "enterprise"
-                    db.commit()
-                    logger.info(f"Updated {clean_email} credentials and enterprise tier")
+                        db.commit()
+                        logger.info(f"Updated {clean_email} to enterprise tier")
     except Exception as e:
         logger.error(f"Non-fatal database connection warning during startup: {e}. Running in resilient mode.")
     yield
@@ -72,42 +72,76 @@ app = FastAPI(
     title="DataGem AI Analyst Backend",
     description="Enterprise API for DataGem: AI-driven data intelligence, secure zero-trust sandboxing, and automated metric monitors.",
     version="2.0.0",
+    debug=False,
     lifespan=lifespan
 )
+
+# Global unhandled exception handler to prevent internal stack trace leakage
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    logger.error(f"Unhandled exception on {request.method} {request.url.path}: {exc}", exc_info=True)
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "An internal server error occurred. Please contact system support."}
+    )
+
+# Security Headers Middleware
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["X-XSS-Protection"] = "1; mode=block"
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        return response
+
+app.add_middleware(SecurityHeadersMiddleware)
+
+# Strict CORS and Anti-Abuse Rate Limiter Middleware
+VERCEL_PREVIEW_REGEX = re.compile(r"^https://datagem(-[a-z0-9\-]+)?\.vercel\.app$")
+ALLOWED_EXACT_ORIGINS = {
+    "https://www.datagem.app",
+    "https://datagem.app",
+    "http://localhost:5173",
+    "http://localhost:3000",
+    "http://localhost:5188",
+    "http://127.0.0.1:5173"
+}
 
 class CORSOptionsMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         origin = request.headers.get("origin", "")
-        # Allow requests from production Vercel apps, datagem.app, and localhost
-        allowed_origins = [
-            "https://www.datagem.app",
-            "https://datagem.app",
-            "http://localhost:5173",
-            "http://localhost:3000",
-            "http://localhost:5188",
-            "http://127.0.0.1:5173"
-        ]
         
-        is_allowed = (
-            origin in allowed_origins or
-            origin.endswith(".vercel.app") or
-            origin.startswith("http://localhost:") or
-            origin.startswith("http://127.0.0.1:")
-        )
+        # Verify if origin is authorized
+        is_allowed = False
+        if origin in ALLOWED_EXACT_ORIGINS:
+            is_allowed = True
+        elif VERCEL_PREVIEW_REGEX.match(origin):
+            is_allowed = True
+        elif origin.startswith("http://localhost:") or origin.startswith("http://127.0.0.1:"):
+            is_allowed = True
 
+        # Preflight handling
         if request.method == "OPTIONS":
             response = Response()
             if is_allowed:
                 response.headers["Access-Control-Allow-Origin"] = origin
+                response.headers["Access-Control-Allow-Credentials"] = "true"
             else:
                 response.headers["Access-Control-Allow-Origin"] = "https://www.datagem.app"
             
             response.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS, PATCH"
-            response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, Accept, Origin, X-Requested-With"
-            response.headers["Access-Control-Allow-Credentials"] = "true"
+            response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization, Accept, Origin, X-Requested-With, x-report-password, x-groq-api-key"
             response.headers["Access-Control-Max-Age"] = "3600"
             return response
-        
+
+        # Enforce global rate limiting on non-health and non-options endpoints
+        path = request.url.path
+        if path not in ("/health", "/") and not path.startswith("/docs") and not path.startswith("/openapi"):
+            enforce_rate_limit(request, "api_global", max_requests=200, window_seconds=60)
+
         response = await call_next(request)
         if is_allowed:
             response.headers["Access-Control-Allow-Origin"] = origin
@@ -130,10 +164,7 @@ app.include_router(ecommerce_connectors.router)
 app.include_router(enterprise.router)
 app.include_router(profit_engine.router)
 app.include_router(watchdog.router)
-app.include_router(setup_admin.router)
 app.include_router(voice.router)
-
-
 
 @app.get("/health", tags=["Health"])
 def health_check():

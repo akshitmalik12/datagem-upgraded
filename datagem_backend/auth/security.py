@@ -34,7 +34,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 60
 # =====================
 
 # Setup for "scrambling" passwords
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__rounds=12)
 
 # This tells FastAPI what "login door" to check for a key
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
@@ -54,13 +54,14 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
         return bcrypt.checkpw(password_bytes, hashed_bytes)
 
 def get_password_hash(password: str) -> str:
-    """Turn a plain password into a scrambled (hashed) one."""
+    """Turn a plain password into a scrambled (hashed) one with 12 rounds."""
     try:
         return pwd_context.hash(password)
     except Exception:
-        # Fallback to bcrypt directly if passlib fails
+        # Fallback to bcrypt directly with 12 work rounds
         password_bytes = password.encode('utf-8')
-        hashed = bcrypt.hashpw(password_bytes, bcrypt.gensalt())
+        salt = bcrypt.gensalt(rounds=12)
+        hashed = bcrypt.hashpw(password_bytes, salt)
         return hashed.decode('utf-8')
 
 def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
@@ -107,9 +108,12 @@ async def get_current_active_user(
     current_user: db_models.User = Depends(get_current_user),
 ) -> db_models.User:
     """
-    A helper function to check if the user is not (for example)
-    banned or deactivated. We don't use this, but it's good practice.
+    Validates that the authenticated user account is active.
+    Rejects suspended, deactivated, or disabled accounts.
     """
-    # if current_user.is_disabled:
-    #     raise HTTPException(status_code=400, detail="Inactive user")
+    if hasattr(current_user, "is_active") and current_user.is_active is not None and not current_user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account has been deactivated. Please contact support."
+        )
     return current_user

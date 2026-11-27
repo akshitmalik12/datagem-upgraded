@@ -4,11 +4,11 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import random
 import string
-from datetime import datetime
-from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
+from datetime import datetime, timedelta, timezone
+from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
-from datetime import timedelta
+from utils.rate_limiter import enforce_rate_limit
 
 # We use absolute imports (starting from the root)
 from database import crud, database, models as db_models
@@ -22,15 +22,22 @@ router = APIRouter()
 def is_admin_email(email: str) -> bool:
     if not email:
         return False
-    return email.lower().strip() in ["aakshitmalik@gmail.com", "akshitmalik1203@gmail.com"]
+    admin_emails = [
+        e.strip().lower() 
+        for e in os.getenv("ADMIN_EMAILS", "aakshitmalik@gmail.com,akshitmalik1203@gmail.com").split(",") 
+        if e.strip()
+    ]
+    return email.lower().strip() in admin_emails
 
 @router.post("/signup", response_model=auth_models.UserInDB)
 def create_new_user(
     user: auth_models.UserCreate, 
+    request: Request,
     background_tasks: BackgroundTasks,
     db: Session = Depends(database.get_db)
 ):
-    """Create a new user account."""
+    """Create a new user account with rate limiting."""
+    enforce_rate_limit(request, "auth_signup", max_requests=5, window_seconds=900)
     db_user = crud.get_user_by_email(db, email=user.email)
     if db_user:
         raise HTTPException(
@@ -68,9 +75,11 @@ def create_new_user(
 
 @router.post("/token", response_model=auth_models.Token)
 async def login_for_access_token(
+    request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(database.get_db)
 ):
-    """Log in a user and return a JWT access token."""
+    """Log in a user and return a JWT access token with brute-force defense."""
+    enforce_rate_limit(request, "auth_login", max_requests=10, window_seconds=60)
     user = crud.get_user_by_email(db, email=form_data.username) # username is the email
     
     if not user or not security.verify_password(form_data.password, user.hashed_password):
@@ -94,9 +103,10 @@ async def login_for_access_token(
 
 @router.post("/login", response_model=auth_models.Token)
 async def login_json(
-    credentials: auth_models.UserLogin, db: Session = Depends(database.get_db)
+    credentials: auth_models.UserLogin, request: Request, db: Session = Depends(database.get_db)
 ):
-    """Log in a user via JSON body and return a JWT access token."""
+    """Log in a user via JSON body and return a JWT access token with brute-force defense."""
+    enforce_rate_limit(request, "auth_login", max_requests=10, window_seconds=60)
     user = crud.get_user_by_email(db, email=credentials.email)
     
     if not user or not security.verify_password(credentials.password, user.hashed_password):
@@ -130,8 +140,14 @@ from datetime import datetime, timezone
 import string
 
 @router.post("/forgot-password")
-def forgot_password(request: auth_models.ForgotPasswordRequest, db: Session = Depends(database.get_db)):
-    clean_email = request.email.strip().lower()
+def forgot_password(
+    request_data: auth_models.ForgotPasswordRequest,
+    req: Request,
+    db: Session = Depends(database.get_db)
+):
+    """Generates and emails a 6-digit password reset OTP with anti-flooding rate limiting."""
+    enforce_rate_limit(req, "auth_forgot_password", max_requests=3, window_seconds=900)
+    clean_email = request_data.email.strip().lower()
     user = crud.get_user_by_email(db, email=clean_email)
     if not user:
         raise HTTPException(
@@ -166,10 +182,16 @@ def forgot_password(request: auth_models.ForgotPasswordRequest, db: Session = De
     return {"message": "Verification OTP sent successfully to your email."}
 
 @router.post("/verify-otp")
-def verify_otp(request: auth_models.VerifyOTPRequest, db: Session = Depends(database.get_db)):
+def verify_otp(
+    request_data: auth_models.VerifyOTPRequest,
+    req: Request,
+    db: Session = Depends(database.get_db)
+):
+    """Verifies a 6-digit OTP code with anti-brute-force rate limiting."""
+    enforce_rate_limit(req, "auth_verify_otp", max_requests=5, window_seconds=900)
     from sqlalchemy import func
-    clean_email = request.email.strip().lower()
-    clean_otp = request.otp.strip()
+    clean_email = request_data.email.strip().lower()
+    clean_otp = request_data.otp.strip()
     # Find active OTP
     reset_record = db.query(db_models.PasswordReset).filter(
         func.lower(func.trim(db_models.PasswordReset.email)) == clean_email,
@@ -183,10 +205,16 @@ def verify_otp(request: auth_models.VerifyOTPRequest, db: Session = Depends(data
     return {"message": "OTP verified successfully"}
 
 @router.post("/reset-password")
-def reset_password(request: auth_models.ResetPasswordRequest, db: Session = Depends(database.get_db)):
+def reset_password(
+    request_data: auth_models.ResetPasswordRequest,
+    req: Request,
+    db: Session = Depends(database.get_db)
+):
+    """Resets user password following successful OTP verification with rate limiting."""
+    enforce_rate_limit(req, "auth_reset_password", max_requests=5, window_seconds=900)
     from sqlalchemy import func
-    clean_email = request.email.strip().lower()
-    clean_otp = request.otp.strip()
+    clean_email = request_data.email.strip().lower()
+    clean_otp = request_data.otp.strip()
     # Find active OTP
     reset_record = db.query(db_models.PasswordReset).filter(
         func.lower(func.trim(db_models.PasswordReset.email)) == clean_email,
@@ -202,7 +230,7 @@ def reset_password(request: auth_models.ResetPasswordRequest, db: Session = Depe
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
         
-    user.hashed_password = security.get_password_hash(request.new_password)
+    user.hashed_password = security.get_password_hash(request_data.new_password)
     
     # Delete the used OTP
     db.delete(reset_record)
@@ -217,24 +245,28 @@ async def set_user_tier(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(database.get_db)
 ):
-    if current_user.tier != "enterprise":
-        raise HTTPException(status_code=403, detail="Only enterprise admins can change tiers")
+    if not is_admin_email(current_user.email):
+        raise HTTPException(status_code=403, detail="Forbidden: System admin rights required to change user tiers")
     
+    valid_tiers = ["free", "pro", "operator", "enterprise"]
+    if tier.lower() not in valid_tiers:
+        raise HTTPException(status_code=400, detail=f"Invalid tier. Must be one of: {', '.join(valid_tiers)}")
+
     target_user = crud.get_user_by_email(db, email)
     if not target_user:
         raise HTTPException(status_code=404, detail="User not found")
         
-    target_user.tier = tier
+    target_user.tier = tier.lower()
     db.commit()
-    return {"success": True, "message": f"User {email} updated to {tier} tier."}
+    return {"success": True, "message": f"User {email} updated to {tier.lower()} tier."}
 
 @router.get("/users")
 async def get_all_users(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(database.get_db)
 ):
-    if current_user.tier != "enterprise":
-        raise HTTPException(status_code=403, detail="Only enterprise admins can view users")
+    if not is_admin_email(current_user.email):
+        raise HTTPException(status_code=403, detail="Forbidden: System admin rights required to view user list")
     
     users = db.query(User).all()
     return [{
@@ -242,7 +274,7 @@ async def get_all_users(
         "email": u.email,
         "name": u.full_name,
         "tier": u.tier,
-        "status": "Active",
+        "status": "Active" if getattr(u, "is_active", 1) else "Suspended",
         "storage": "0 MB"
     } for u in users]
 
@@ -252,8 +284,8 @@ async def suspend_user(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(database.get_db)
 ):
-    if current_user.tier != "enterprise":
-        raise HTTPException(status_code=403, detail="Only enterprise admins can suspend users")
+    if not is_admin_email(current_user.email):
+        raise HTTPException(status_code=403, detail="Forbidden: System admin rights required to suspend users")
     
     target_user = crud.get_user_by_email(db, email)
     if not target_user:

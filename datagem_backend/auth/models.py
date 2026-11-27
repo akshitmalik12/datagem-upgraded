@@ -1,49 +1,63 @@
-from pydantic import BaseModel, EmailStr
+import re
+from pydantic import BaseModel, EmailStr, field_validator
 from typing import Optional, List, Dict, Any
 
-# =====================
-# This file defines the PYDANTIC models (data shapes) for the API
-# These are NOT the database models
-# =====================
-
 class Token(BaseModel):
-    """
-    Defines the shape of the JWT token response.
-    """
     access_token: str
     token_type: str
 
 class TokenData(BaseModel):
-    """
-    Defines the shape of the data hidden inside the JWT.
-    """
-    email: EmailStr | None = None
+    email: Optional[EmailStr] = None
 
 class UserBase(BaseModel):
-    """
-    The basic shape of a user, used for creating new ones.
-    """
     email: EmailStr
-    full_name: str | None = None
+    full_name: Optional[str] = None
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        if v:
+            return v.strip().lower()
+        return v
+
+    @field_validator("full_name")
+    @classmethod
+    def sanitize_full_name(cls, v: Optional[str]) -> Optional[str]:
+        if v is not None:
+            v = v.strip()
+            if len(v) > 100:
+                v = v[:100]
+        return v
 
 class UserCreate(UserBase):
-    """
-    The shape of data expected when a user signs up.
-    """
     password: str
 
+    @field_validator("password")
+    @classmethod
+    def validate_password_strength(cls, v: str) -> str:
+        if len(v) < 8:
+            raise ValueError("Password must be at least 8 characters long")
+        if len(v) > 128:
+            raise ValueError("Password cannot exceed 128 characters")
+        return v
+
 class UserLogin(BaseModel):
-    """
-    The shape of data expected when a user logs in via JSON.
-    """
     email: EmailStr
     password: str
 
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        return v.strip().lower()
+
+    @field_validator("password")
+    @classmethod
+    def validate_password_length(cls, v: str) -> str:
+        if len(v) > 128:
+            raise ValueError("Password too long")
+        return v
+
 class UserInDB(UserBase):
-    """
-    The shape of user data we are *allowed* to send back to the client.
-    Note: It does NOT include the hashed_password.
-    """
     id: int
     tier: str
     is_admin: Optional[bool] = False
@@ -51,17 +65,56 @@ class UserInDB(UserBase):
     message_count: int = 0
 
     class Config:
-        # This tells Pydantic it's okay to read data from an
-        # ORM (SQLAlchemy) object, not just a plain dictionary.
         from_attributes = True
+
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        return v.strip().lower()
 
 class VerifyOTPRequest(BaseModel):
     email: EmailStr
     otp: str
 
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        return v.strip().lower()
+
+    @field_validator("otp")
+    @classmethod
+    def validate_otp(cls, v: str) -> str:
+        v = v.strip()
+        if not re.match(r"^\d{6}$", v):
+            raise ValueError("OTP must be exactly 6 digits")
+        return v
+
 class ResetPasswordRequest(BaseModel):
     email: EmailStr
     otp: str
     new_password: str
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        return v.strip().lower()
+
+    @field_validator("otp")
+    @classmethod
+    def validate_otp(cls, v: str) -> str:
+        v = v.strip()
+        if not re.match(r"^\d{6}$", v):
+            raise ValueError("OTP must be exactly 6 digits")
+        return v
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(cls, v: str) -> str:
+        if len(v) < 8:
+            raise ValueError("New password must be at least 8 characters long")
+        if len(v) > 128:
+            raise ValueError("New password cannot exceed 128 characters")
+        return v

@@ -148,12 +148,15 @@ def send_test_alert(
     days_str = " & ".join(cfg.get("schedule_days", ["Monday", "Thursday"]))
     time_str = cfg.get("schedule_time", "08:00")
     subject = f"🚨 DataGem {days_str} {time_str} AM Watchdog: {req.metric.replace('_', ' ').title()} Breach"
-    background_tasks.add_task(dispatch_watchdog_email, req.target_email, subject, html_content)
+    
+    # Restrict recipient strictly to user's authenticated email to prevent open relay abuse
+    recipient_email = current_user.email
+    background_tasks.add_task(dispatch_watchdog_email, recipient_email, subject, html_content)
 
     return {
         "status": "dispatched",
         "live_mode": bool(os.environ.get("SMTP_HOST") or os.environ.get("RESEND_API_KEY")),
-        "recipient": req.target_email,
+        "recipient": recipient_email,
         "schedule": f"{days_str} {time_str}",
         "html_preview_length": len(html_content),
         "compiled_html": html_content

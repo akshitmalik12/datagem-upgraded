@@ -6,6 +6,8 @@ import pandas as pd
 from typing import Dict, Any, List, Optional
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form, Depends
 from pydantic import BaseModel
+from auth.security import get_current_active_user
+from database import models as db_models
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -164,7 +166,8 @@ class FlipkartNormalizer:
 @router.post("/parse-report")
 async def parse_seller_report(
     channel: str = Form(..., description="'amazon' or 'flipkart'"),
-    file: UploadFile = File(...)
+    file: UploadFile = File(...),
+    current_user: db_models.User = Depends(get_current_active_user)
 ):
     """
     Parses Amazon or Flipkart Seller reports (CSV / TSV), cleans currency formatting, 

@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from database.database import get_db
 from database import models as db_models
 from auth.security import get_current_active_user
+from routers.admin import verify_admin
 from utils.email_utils import send_billing_receipt
 
 logger = logging.getLogger(__name__)
@@ -201,10 +202,11 @@ def simulate_payment_webhook(
     db: Session = Depends(get_db)
 ):
     """
-    Admin simulation endpoint to test webhook subscription upgrading and receipt generation
-    without needing live payment gateway test credentials.
+    Admin-only simulation endpoint to test webhook subscription upgrading and receipt generation.
+    Strictly verifies admin authorization.
     """
-    target_user = db.query(db_models.User).filter(db_models.User.email == payload.email).first()
+    verify_admin(current_user)
+    target_user = db.query(db_models.User).filter(db_models.User.email == payload.email.strip().lower()).first()
     if not target_user:
         raise HTTPException(status_code=404, detail="Target user not found")
 

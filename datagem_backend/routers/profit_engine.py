@@ -412,7 +412,10 @@ Please credit SPF reimbursement."""
     }
 
 @router.post("/price-simulator")
-def calculate_price_elasticity(payload: PriceElasticityRequest):
+def calculate_price_elasticity(
+    payload: PriceElasticityRequest,
+    current_user: db_models.User = Depends(get_current_active_user)
+):
     """
     Simulates Price Elasticity & Projected Net Bankable Profit using DuckDB historical models.
     """

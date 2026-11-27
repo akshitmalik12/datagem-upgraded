@@ -188,15 +188,14 @@ async def upload_dataset_endpoint(
         if duckdb_path.startswith('http'):
             conn.execute('INSTALL httpfs; LOAD httpfs;')
         
-        describe_df = conn.execute(f"DESCRIBE SELECT * FROM read_csv_auto('{duckdb_path}')").df()
+        describe_df = conn.execute("DESCRIBE SELECT * FROM read_csv_auto(?)", [duckdb_path]).df()
         columns = describe_df['column_name'].tolist()
         types = describe_df['column_type'].tolist()
         
-        row_count = conn.execute(f"SELECT COUNT(*) FROM read_csv_auto('{duckdb_path}')").fetchone()[0]
+        row_count = conn.execute("SELECT COUNT(*) FROM read_csv_auto(?)", [duckdb_path]).fetchone()[0]
         
-        # Calculate duplicates (if dataset is small enough to not OOM or take forever)
-        # We'll just do a quick count of distinct rows
-        distinct_count = conn.execute(f"SELECT COUNT(*) FROM (SELECT DISTINCT * FROM read_csv_auto('{duckdb_path}'))").fetchone()[0]
+        # Calculate duplicates safely with parameterized queries
+        distinct_count = conn.execute("SELECT COUNT(*) FROM (SELECT DISTINCT * FROM read_csv_auto(?))", [duckdb_path]).fetchone()[0]
         duplicates = row_count - distinct_count
         
         profile = {
