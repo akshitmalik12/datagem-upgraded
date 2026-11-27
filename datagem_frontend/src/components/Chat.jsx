@@ -53,8 +53,6 @@ import BuyBoxWarRoomModal from './BuyBoxWarRoomModal';
 import ProfitSimulatorCockpit from './ProfitSimulatorCockpit';
 import DeadInventoryModal from './DeadInventoryModal';
 import { LogOut, User as UserIcon, Settings, Sparkles, Share2 } from 'lucide-react';
-import TechText from './TechText';
-import Lightfall from './Lightfall';
 import DataGemLogo from './DataGemLogo';
 
 // Global memory cache to persist chat state across page navigations
@@ -2075,15 +2073,9 @@ export default function Chat() {
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                     Autonomous OLAP Sandbox Ready
                   </div>
-                  <div style={{ width: '100%', height: '110px', position: 'relative' }} className="my-1 flex items-center justify-center">
-                    <TechText
-                      text="DataGem"
-                      fontWeight={700}
-                      fontSize={64}
-                      reveal="letter"
-                      dashLength={4}
-                    />
-                  </div>
+                  <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white my-3">
+                    DataGem
+                  </h1>
                   <p className="text-sm text-slate-600 dark:text-slate-400 max-w-xl mx-auto font-sans leading-relaxed">
                     Upload any CSV or link your marketplace store to auto-generate executive briefings, audit fee leakage, and query with vector copilot.
                   </p>

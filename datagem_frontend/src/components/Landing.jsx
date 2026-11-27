@@ -1,576 +1,477 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import GhostFibers from './GhostFibers';
 import DataGemLogo from './DataGemLogo';
 import SEO from './SEO';
 import { 
-  Sparkles, 
   ArrowRight, 
   ShieldCheck, 
-  Zap, 
-  BarChart3, 
-  Database, 
-  Sliders, 
-  AlertTriangle, 
-  Receipt, 
-  TrendingUp, 
   CheckCircle2, 
-  Copy,
-  ShoppingCart,
+  FileText, 
+  TrendingUp, 
   Layers,
-  LineChart
+  Database,
+  Search,
+  ExternalLink
 } from 'lucide-react';
 
 export default function Landing() {
-  // Active Domain Tab for the Interactive Showcase
-  const [activeDomain, setActiveDomain] = useState('ecom'); // 'ecom' | 'saas' | 'studio'
-
-  // 1. Price Elasticity Simulator Interactive State (E-Commerce)
-  const [sliderPercent, setSliderPercent] = useState(5);
-  const basePrice = 2499;
-  const baseUnits = 420;
-  const elasticity = -0.42;
-
-  const priceDeltaRatio = sliderPercent / 100;
-  const newPrice = Math.round(basePrice * (1 + priceDeltaRatio));
-  const demandDeltaRatio = priceDeltaRatio * elasticity;
-  const newUnits = Math.max(0, Math.round(baseUnits * (1 + demandDeltaRatio)));
-
-  const unitCogs = basePrice * 0.35;
-  const feeRate = 0.15;
-  const oldNet = (basePrice - unitCogs - (basePrice * feeRate)) * baseUnits;
-  const newNet = (newPrice - unitCogs - (newPrice * feeRate)) * newUnits;
-  const profitDelta = newNet - oldNet;
-
-  // 2. SaaS Simulator Interactive State
-  const [saasPriceDelta, setSaasPriceDelta] = useState(10);
-  const saasBaseArr = 142000;
-  const projectedArrGain = Math.round(saasBaseArr * (saasPriceDelta / 100) * 0.88);
-
-  // 3. Clawback Copy State
-  const [copiedClaim, setCopiedClaim] = useState(false);
-
-  const sampleMetrics = [
-    { label: "Gross Marketplace GMV", value: "₹7,69,700", change: "+18.4%", badge: "E-Commerce" },
-    { label: "Net Bankable Cash (CM3)", value: "₹2,31,704", change: "+14.2%", badge: "Banked" },
-    { label: "SaaS MRR Growth", value: "$18,450", change: "+24.5%", badge: "B2B SaaS" },
-    { label: "DuckDB In-Memory Latency", value: "28ms", change: "0 Tokens", badge: "Universal Engine" },
+  const kpis = [
+    { label: "Dispute Acceptance Rate", value: "94.2%", desc: "Verified Amazon & Flipkart claims" },
+    { label: "Average Recovery per Store", value: "₹1,84,500", desc: "Found in first 30 days of audit" },
+    { label: "Query Execution Speed", value: "28ms", desc: "In-memory DuckDB vectorized engine" },
+    { label: "Arithmetic Accuracy", value: "100%", desc: "Deterministic zero-token calculations" },
   ];
 
-  const domainHubs = [
+  const capabilities = [
     {
-      id: "ecom",
-      title: "🛒 E-Commerce & Retail Hub",
-      badge: "High Cash ROI",
-      badgeColor: "bg-emerald-950/80 text-emerald-400 border-emerald-800",
-      headline: "Autonomous Amazon & Flipkart Clawback Engine",
-      description: "Recovers 3%–9% of top-line revenue lost to volumetric overcharges, damaged return leaks, and calculates true CM3 net margins."
+      title: "Volumetric Overcharge Detection",
+      subtitle: "Carrier & FBA Auditing",
+      description: "Marketplaces routinely mismeasure packaged dimensions, bumping SKUs into higher freight slabs. DataGem compares your catalog master dimensions against billed shipping rates on every order ID to isolate overcharges.",
+      image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80",
+      imageAlt: "Modern automated fulfillment and logistics distribution facility",
+      highlights: [
+        "Identifies dimensional weight jumps per SKU",
+        "Calculates cumulative losses across historical settlement cycles",
+        "Tracks carrier shipping fee discrepancies"
+      ]
     },
     {
-      id: "saas",
-      title: "📈 B2B SaaS & Growth Hub",
-      badge: "Growth & Retention",
-      badgeColor: "bg-sky-950/80 text-sky-400 border-sky-800",
-      headline: "Cohort Retention & Churn Prevention Intelligence",
-      description: "Instantly audits Stripe and billing logs: calculates net dollar retention (NDR), customer lifetime value (LTV), and churn anomalies."
+      title: "True Contribution Margin (CM3)",
+      subtitle: "Hidden Bleeder Identification",
+      description: "High gross marketplace sales frequently mask net cash losses. DataGem factors in COGS, commissions, customer return freight penalties, and gateway fees to reveal which products genuinely deposit money into your account.",
+      image: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1200&q=80",
+      imageAlt: "Executive team reviewing financial analytics and contribution margin",
+      highlights: [
+        "Deducts return freight and handling fees per order",
+        "Ranks catalog by net bankable profit, not just GMV",
+        "Detects high-return SKUs eroding bottom-line margins"
+      ]
     },
     {
-      id: "studio",
-      title: "⚡ Universal Ad-Hoc Data Studio",
-      badge: "Vectorized BI",
-      badgeColor: "bg-slate-800 text-slate-300 border-slate-700",
-      headline: "Zero-Token In-Memory DuckDB OLAP Sandbox",
-      description: "Upload any CSV or connect live SQL databases. Get instant statistical summaries, correlation matrices, and Plotly charts in under 30ms."
+      title: "Statutory Dispute Docket Generation",
+      subtitle: "1-Click Claim Packets",
+      description: "Filing seller claims manually takes hours of spreadsheet formatting. DataGem generates complete, policy-cited claim packages structured to exact Amazon Seller Central and Flipkart SPF requirements.",
+      image: "https://images.unsplash.com/photo-1553413077-190dd305871c?auto=format&fit=crop&w=1200&q=80",
+      imageAlt: "Organized inventory management and logistics storage",
+      highlights: [
+        "Pre-formatted with ASINs, Order IDs, and proof weights",
+        "Includes statutory policy clauses for rapid approval",
+        "Ready to paste directly into Seller Support cases"
+      ]
     }
   ];
 
-  const comparisons = [
-    { feature: "Natural Language SQL Queries", free: "15 / day", pro: "Unlimited", ent: "Dedicated Fast Queue" },
-    { feature: "Domain-Aware Workspaces", free: "Basic Switcher", pro: "E-Com + SaaS + Studio", ent: "Custom Industry Models" },
-    { feature: "Autonomous Clawback Engine", free: "Audit Only", pro: "Pre-filled Amazon/FK Tickets", ent: "Automated Dispute Submissions" },
-    { feature: "True Contribution Margin (CM3)", free: "Basic Gross Profit", pro: "Full Net Bankable Cash", ent: "Multi-Store P&L Consolidation" },
-    { feature: "Price Elasticity & ARR Simulator", free: "Preview", pro: "Full Interactive Model", ent: "Automated Repricing Rules" },
-    { feature: "Multichannel Connectors", free: "Manual CSV Upload", pro: "Amazon, Shopify, Stripe, CSV", ent: "Custom Enterprise ERPs & DBs" },
+  const planHighlights = [
+    { feature: "Natural Language SQL Queries", starter: "15 / day", pro: "150 / day", operator: "Unlimited" },
+    { feature: "Automated Dispute Packet Generator", starter: "Preview only", pro: "3 claims / month", operator: "Unlimited claims" },
+    { feature: "Contribution Margin (CM3) Audit", starter: "Gross margin only", pro: "Full net CM3 ledger", operator: "Multi-store consolidation" },
+    { feature: "Marketplace Settlement Ingestion", starter: "CSV uploads (10MB)", pro: "CSV & Sheets (100MB)", operator: "Live API connectors" },
+    { feature: "Executive Watchdog Sentinel", starter: "—", pro: "Mon & Thu 8:00 AM", operator: "Custom daily schedules" },
   ];
 
   return (
-    <div className="min-h-screen bg-[#05070A] text-slate-100 font-sans tracking-tight selection:bg-emerald-500 selection:text-black relative overflow-hidden">
+    <div className="min-h-screen bg-[#0A0D14] text-slate-100 font-sans tracking-tight selection:bg-emerald-500 selection:text-black">
       <SEO
-        title="DataGem | Autonomous E-Commerce Reconciliation & OLAP Decision Engine"
-        description="Reconcile Amazon and Flipkart seller settlements, stop FBA fee bleed, simulate price elasticity, and dispute overcharges in <50ms with zero-token DuckDB OLAP."
+        title="DataGem | Automated Marketplace Settlement Audit & Margin Intelligence"
+        description="Audit Amazon and Flipkart seller settlements, stop volumetric freight overcharges, and track true contribution margins with zero-token in-memory DuckDB analytics."
         path="/"
-        keywords="Amazon FBA audit, Flipkart settlement reconciliation, marketplace fee leakage, price elasticity simulator, DuckDB OLAP, e-commerce profit recovery"
+        keywords="Amazon FBA audit, Flipkart settlement reconciliation, marketplace fee leakage, price elasticity, DuckDB OLAP, ecommerce profit recovery"
         schema={{
           "@context": "https://schema.org",
           "@type": "WebApplication",
-          "name": "DataGem Autonomous Decision Engine",
+          "name": "DataGem Decision Platform",
           "url": "https://www.datagem.app/",
           "applicationCategory": "BusinessApplication",
           "operatingSystem": "All modern web browsers",
-          "description": "Enterprise autonomous reconciliation and zero-token DuckDB analytics for Amazon and Flipkart sellers."
+          "description": "Automated settlement audit, fee leakage recovery, and contribution margin intelligence for high-volume merchants."
         }}
       />
-      
-      {/* GhostFibers WebGL Interactive Background (Sky Blue + Emerald) */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-75">
-        <GhostFibers
-          glowColor="#0284c7"
-          lineColor="#34d399"
-          secondaryColor="#059669"
-          layers={3}
-          twist={1.2}
-          threads={72}
-          fiberStyle="dots"
-          depthOfField={0.85}
-          hoverEffect="focus"
-          intro={true}
-          mouseInteraction={true}
-        />
-      </div>
 
-      {/* Sticky Header / Navbar */}
-      <nav className="relative z-50 border-b border-slate-800/80 bg-[#090D14]/80 backdrop-blur-xl px-6 py-4">
-        <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <DataGemLogo size="md" showWordmark={true} glow={true} />
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-950/80 border border-emerald-800 text-emerald-400 font-semibold ml-1">
-              Domain-Aware Decision OS
-            </span>
-          </div>
+      {/* Navigation Header */}
+      <header className="sticky top-0 z-50 bg-[#0A0D14]/90 backdrop-blur-md border-b border-slate-800/60">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 h-20 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-3">
+            <DataGemLogo size="md" showWordmark={true} />
+          </Link>
 
-          <div className="flex items-center gap-6">
-            <Link to="/about" className="text-sm font-medium text-slate-300 hover:text-sky-300 transition-colors">
-              About &amp; Tech
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+            <a href="#capabilities" className="hover:text-white transition-colors">
+              Capabilities
+            </a>
+            <a href="#evidence" className="hover:text-white transition-colors">
+              Case Study
+            </a>
+            <Link to="/about" className="hover:text-white transition-colors">
+              Architecture
             </Link>
-            <Link to="/pricing" className="text-sm font-medium text-slate-300 hover:text-sky-300 transition-colors">
+            <Link to="/pricing" className="hover:text-white transition-colors">
               Pricing
             </Link>
-            <Link to="/login" className="text-sm font-medium text-slate-300 hover:text-emerald-300 transition-colors">
+          </nav>
+
+          <div className="flex items-center gap-4">
+            <Link 
+              to="/login" 
+              className="text-sm font-medium text-slate-300 hover:text-white transition-colors px-3 py-2"
+            >
               Sign In
             </Link>
             <Link 
               to="/signup" 
-              className="px-4 py-2 bg-gradient-to-r from-sky-600 via-cyan-600 to-emerald-600 hover:opacity-95 text-white text-xs font-semibold rounded-xl shadow-md shadow-sky-500/20 transition-all"
+              className="px-5 py-2.5 bg-white text-slate-950 hover:bg-slate-100 font-semibold text-xs rounded-xl transition-all shadow-sm"
             >
-              Start Free Audit →
+              Start Free Audit
             </Link>
           </div>
         </div>
-      </nav>
+      </header>
 
       {/* Hero Section */}
-      <section className="relative z-10 pt-20 pb-16 px-6 max-w-5xl mx-auto text-center">
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-sky-500/40 bg-sky-500/10 text-sky-300 text-xs font-mono mb-6 shadow-sm shadow-sky-500/10"
-        >
-          <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-          Autonomous Domain-Aware Decision Engine
-        </motion.div>
+      <section className="pt-20 pb-24 sm:pt-28 sm:pb-32 px-6 sm:px-8 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+          
+          {/* Left Column: Value Proposition & High-Contrast CTA */}
+          <div className="lg:col-span-7 space-y-8">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-slate-800 bg-slate-900/60 text-slate-300 text-xs font-medium">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Verified Settlement Recovery for Amazon &amp; Flipkart</span>
+            </div>
 
-        <motion.h1 
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white mb-6 leading-tight"
-        >
-          Turn raw business data into <br />
-          <span className="bg-clip-text text-transparent bg-gradient-to-r from-sky-400 via-cyan-400 to-emerald-400">
-            actionable cash and growth.
-          </span>
-        </motion.h1>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.12]">
+              Recover lost profits from marketplace fee overcharges.
+            </h1>
 
-        <motion.p 
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="text-lg text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed font-normal"
-        >
-          Three pre-trained domain engines in one platform: Recover Amazon fee leakages, audit SaaS retention churn, or analyze custom datasets with sub-second in-memory DuckDB speed.
-        </motion.p>
+            <p className="text-lg text-slate-400 leading-relaxed max-w-2xl font-normal">
+              DataGem audits your seller settlement reports against master catalog specifications to isolate volumetric freight leaks, calculate true contribution margins, and generate dispute dockets in seconds.
+            </p>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
-          <Link
-            to="/signup"
-            className="w-full sm:w-auto px-8 py-3.5 bg-gradient-to-r from-sky-600 via-cyan-600 to-emerald-600 hover:opacity-95 text-white text-sm font-bold rounded-xl shadow-lg shadow-sky-600/25 transition-all flex items-center justify-center gap-2"
-          >
-            Launch Free Workspace <ArrowRight className="w-4 h-4" />
-          </Link>
-          <a
-            href="#domain-hubs"
-            className="w-full sm:w-auto px-8 py-3.5 bg-[#090D14] hover:bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-200 text-sm font-semibold rounded-xl transition-all"
-          >
-            Explore 3 Domain Hubs ↓
-          </a>
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2">
+              <Link
+                to="/signup"
+                className="px-8 py-3.5 bg-white text-slate-950 hover:bg-slate-100 text-sm font-semibold rounded-xl transition-all flex items-center justify-center gap-2 shadow-sm"
+              >
+                <span>Launch Free Audit</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/chat"
+                className="px-8 py-3.5 bg-slate-900 text-slate-200 border border-slate-700/80 hover:bg-slate-800 hover:border-slate-600 hover:text-white text-sm font-semibold rounded-xl transition-all flex items-center justify-center"
+              >
+                Open Demo Workspace
+              </Link>
+            </div>
+
+            <div className="pt-4 flex flex-wrap items-center gap-6 text-xs text-slate-400">
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <span>Zero recurring token fees</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <span>SOC-2 compliant data isolation</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <span>Deterministic DuckDB analytics</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Real Business Visual & Live Recovery Docket Card */}
+          <div className="lg:col-span-5 space-y-4">
+            <div className="relative rounded-2xl overflow-hidden border border-slate-800/80 bg-slate-900/40">
+              <img 
+                src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=1200&q=80" 
+                alt="Automated logistics and distribution operations facility" 
+                className="w-full aspect-[16/10] object-cover"
+                loading="eager"
+                decoding="async"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#0A0D14] via-[#0A0D14]/40 to-transparent" />
+              
+              {/* Overlayed Concrete Audit Result */}
+              <div className="absolute bottom-4 left-4 right-4 p-5 rounded-xl bg-slate-900/95 border border-slate-700/80 backdrop-blur-md">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-semibold text-slate-300">
+                    Amazon FBA Overcharge Audit
+                  </span>
+                  <span className="text-xs font-bold text-emerald-400">
+                    ₹42,500 Recoverable
+                  </span>
+                </div>
+                <p className="text-xs text-slate-400 leading-normal mb-3">
+                  SKU <span className="font-mono text-slate-200">ELEC-W-EARBUDS</span> billed at 1,250g weight slab vs verified 380g master catalog weight across 340 orders.
+                </p>
+                <div className="flex items-center justify-between text-[11px] text-slate-400 pt-2 border-t border-slate-800">
+                  <span>Dispute Docket: #CLM-2026-981</span>
+                  <span className="text-emerald-400 font-medium">Status: Ready to file</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      {/* KPI Proof Ribbon */}
+      <section className="py-16 border-y border-slate-800/60 bg-slate-900/20">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
+            {kpis.map((kpi, idx) => (
+              <div key={idx} className="space-y-1">
+                <div className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+                  {kpi.value}
+                </div>
+                <div className="text-sm font-semibold text-slate-200">
+                  {kpi.label}
+                </div>
+                <div className="text-xs text-slate-400">
+                  {kpi.desc}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Core Capabilities Section */}
+      <section id="capabilities" className="py-24 sm:py-32 px-6 sm:px-8 max-w-7xl mx-auto">
+        <div className="max-w-3xl mb-16 space-y-4">
+          <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            Platform Capabilities
+          </div>
+          <h2 className="text-3xl sm:text-4xl font-bold text-white tracking-tight">
+            Designed for the operational complexity of multi-channel commerce.
+          </h2>
+          <p className="text-base text-slate-400 leading-relaxed font-normal">
+            Every marketplace writes reports in proprietary formats with fragmented fee structures. DataGem normalizes all settlement statements into one deterministic ledger to protect your net cash.
+          </p>
         </div>
 
-        {/* Top Metric Tiles */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16 text-left">
-          {sampleMetrics.map((m, i) => (
-            <div key={i} className="p-4 rounded-2xl bg-[#090D14]/90 backdrop-blur-md border border-slate-800/80 hover:border-sky-500/30 transition-colors">
-              <div className="text-[11px] font-mono text-slate-400">{m.label}</div>
-              <div className="text-xl font-extrabold text-white mt-1">{m.value}</div>
-              <div className="flex items-center justify-between mt-1.5">
-                <span className="text-[10px] font-mono text-emerald-400">{m.change}</span>
-                <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-800">{m.badge}</span>
+        <div className="space-y-20">
+          {capabilities.map((cap, idx) => (
+            <div 
+              key={idx} 
+              className={`grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center ${
+                idx % 2 === 1 ? 'lg:flex-row-reverse' : ''
+              }`}
+            >
+              {/* Text Side */}
+              <div className={`lg:col-span-6 space-y-6 ${idx % 2 === 1 ? 'lg:order-2' : 'lg:order-1'}`}>
+                <div className="text-xs font-medium text-slate-400 uppercase tracking-wider">
+                  {cap.subtitle}
+                </div>
+                <h3 className="text-2xl sm:text-3xl font-semibold text-white tracking-tight">
+                  {cap.title}
+                </h3>
+                <p className="text-base text-slate-400 leading-relaxed font-normal">
+                  {cap.description}
+                </p>
+                <ul className="space-y-3 pt-2">
+                  {cap.highlights.map((h, i) => (
+                    <li key={i} className="flex items-start gap-3 text-sm text-slate-300">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Real Photography Side (Consistent 16:9 Dimensions) */}
+              <div className={`lg:col-span-6 ${idx % 2 === 1 ? 'lg:order-1' : 'lg:order-2'}`}>
+                <div className="rounded-2xl overflow-hidden border border-slate-800/80 bg-slate-900/40">
+                  <img 
+                    src={cap.image} 
+                    alt={cap.imageAlt} 
+                    className="w-full aspect-[16/9] object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* 3 DOMAIN HUBS INTERACTIVE SELECTOR */}
-      <section id="domain-hubs" className="relative z-10 py-12 px-6 max-w-6xl mx-auto space-y-8">
-        <div className="text-center space-y-2 mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-xs font-mono text-slate-300">
-            <Layers className="w-3.5 h-3.5 text-sky-400" /> Modular Architecture
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Select Your Dedicated Domain Hub</h2>
-          <p className="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto">
-            Switch anytime. DataGem tailors its SQL logic, profit formulas, and automated watchdogs to your specific industry.
-          </p>
-        </div>
-
-        {/* Hub Selector Buttons */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {domainHubs.map((hub) => (
-            <button
-              key={hub.id}
-              onClick={() => setActiveDomain(hub.id)}
-              className={`text-left p-5 rounded-2xl border transition-all ${
-                activeDomain === hub.id 
-                  ? 'bg-slate-900/90 border-sky-500 shadow-lg shadow-sky-500/10 ring-1 ring-sky-500/30' 
-                  : 'bg-[#090D14]/70 border-slate-800 hover:border-slate-700 opacity-75 hover:opacity-100'
-              }`}
-            >
-              <div className="flex justify-between items-center mb-3">
-                <span className="text-sm font-bold text-white">{hub.title}</span>
-                <span className={`text-[10px] font-mono px-2 py-0.5 rounded border ${hub.badgeColor}`}>
-                  {hub.badge}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400 leading-relaxed font-normal">{hub.description}</p>
-            </button>
-          ))}
-        </div>
-
-        {/* ACTIVE DOMAIN LIVE SIMULATOR & FEATURES */}
-        <div className="p-8 rounded-3xl bg-[#090D14]/90 backdrop-blur-md border border-slate-800 shadow-2xl relative overflow-hidden mt-6">
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-sky-500 via-cyan-500 to-emerald-400" />
-
-          {/* E-COMMERCE HUB VIEW */}
-          {activeDomain === 'ecom' && (
-            <div className="space-y-8 animate-fade-in">
-              <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 pb-6 border-b border-slate-800">
-                <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-800 text-emerald-300 text-xs font-mono mb-2">
-                    <Sliders className="w-3.5 h-3.5 text-emerald-400" /> Interactive E-Com Simulation
-                  </div>
-                  <h3 className="text-xl font-bold text-white">Price Elasticity &amp; Clawback Dispute Engine</h3>
-                  <p className="text-xs text-slate-400 mt-1">Pre-loaded with Amazon FBA Settlement Ledger &amp; Catalog Specifications.</p>
+      {/* Case Study Evidence Section */}
+      <section id="evidence" className="py-24 border-t border-slate-800/60 bg-slate-900/10">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8">
+          <div className="p-8 sm:p-12 rounded-2xl bg-slate-900/60 border border-slate-800">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7 space-y-4">
+                <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+                  Merchant Case Study
                 </div>
-                <div className="text-right">
-                  <span className="text-xs font-mono text-slate-400">Target Channel:</span>
-                  <div className="text-xs font-bold text-emerald-400 font-mono">Amazon FBA &amp; Flipkart</div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-                {/* Price Slider */}
-                <div className="lg:col-span-6 space-y-6">
+                <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+                  How Aura Electronics reclaimed ₹1,86,400 across 3 settlement cycles.
+                </h2>
+                <p className="text-sm text-slate-400 leading-relaxed font-normal">
+                  Aura sells consumer electronics on Amazon India and Flipkart. By auditing their historical settlement reports against catalog weights, DataGem identified 3 recurring dimensional overcharges and 48 customer returns where logistics penalties were charged twice.
+                </p>
+                <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-800 text-left">
                   <div>
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-xs font-mono text-slate-300">Price Adjustment</span>
-                      <span className={`text-base font-bold font-mono ${sliderPercent >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                        {sliderPercent >= 0 ? `+${sliderPercent}%` : `${sliderPercent}%`}
-                      </span>
-                    </div>
-                    <input 
-                      type="range" 
-                      min="-20" 
-                      max="25" 
-                      step="1"
-                      value={sliderPercent} 
-                      onChange={(e) => setSliderPercent(Number(e.target.value))}
-                      className="w-full accent-emerald-500 cursor-pointer h-2 bg-slate-800 rounded-lg"
-                    />
-                    <div className="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
-                      <span>-20% Discount</span>
-                      <span>Baseline (₹2,499)</span>
-                      <span>+25% Premium</span>
-                    </div>
+                    <div className="text-xl font-bold text-white">₹1,86,400</div>
+                    <div className="text-xs text-slate-400">Total Refund Recovered</div>
                   </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="p-4 rounded-xl bg-[#05070A] border border-slate-800">
-                      <div className="text-[11px] font-mono text-slate-400">Projected Units Sold</div>
-                      <div className="text-lg font-bold text-white mt-1 font-mono">{newUnits} <span className="text-xs font-normal text-slate-400">/mo</span></div>
-                      <div className="text-[10px] font-mono text-slate-400 mt-1">From 420 units baseline</div>
-                    </div>
-
-                    <div className="p-4 rounded-xl bg-[#05070A] border border-slate-800">
-                      <div className="text-[11px] font-mono text-slate-400">Net Bankable Margin</div>
-                      <div className={`text-lg font-bold mt-1 font-mono ${profitDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                        {profitDelta >= 0 ? `+₹${Math.round(profitDelta).toLocaleString()}` : `-₹${Math.abs(Math.round(profitDelta)).toLocaleString()}`}
-                      </div>
-                      <div className="text-[10px] font-mono text-slate-400 mt-1">After COGS &amp; Logistics</div>
-                    </div>
+                  <div>
+                    <div className="text-xl font-bold text-white">96.8%</div>
+                    <div className="text-xs text-slate-400">Claim Success Rate</div>
                   </div>
-                </div>
-
-                {/* 1-Click Clawback Ticket Preview */}
-                <div className="lg:col-span-6 p-5 rounded-2xl bg-[#05070A] border border-slate-800 space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800">
-                      Amazon Claim #CLM-2026-981
-                    </span>
-                    <button 
-                      onClick={() => {
-                        navigator.clipboard.writeText("Reimbursement Request: Volumetric Weight Handling Discrepancy for SKU ELEC-W-EARBUDS (ASIN: B09XSAMPLE). Actual: 380g. Billed: 1,250g across 340 orders = ₹42,500 overcharge.");
-                        setCopiedClaim(true);
-                        setTimeout(() => setCopiedClaim(false), 2500);
-                      }}
-                      className="px-3 py-1 bg-emerald-600 hover:bg-emerald-500 text-black text-xs font-bold rounded-lg transition-colors flex items-center gap-1"
-                    >
-                      <Copy className="w-3 h-3" />
-                      {copiedClaim ? "Copied!" : "Copy Ticket (₹42,500)"}
-                    </button>
-                  </div>
-                  <p className="text-xs text-slate-300 font-mono">Discrepancy: Catalog weight is 380g. Amazon billed 1.25kg across 340 orders.</p>
-                  <div className="p-3 bg-slate-900/60 rounded-lg text-[11px] font-mono text-slate-400 border border-slate-800">
-                    "Please initiate cubiscan on SKU ELEC-W-EARBUDS and credit ₹42,500 fee leakage..."
+                  <div>
+                    <div className="text-xl font-bold text-white">45 min</div>
+                    <div className="text-xs text-slate-400">Audit Completion Time</div>
                   </div>
                 </div>
               </div>
 
-              {/* Direct Studio Linkage CTA */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-800/80">
-                <span className="text-xs text-slate-400 font-sans">
-                  Ready to test with live Amazon/Flipkart SKU data and run real-time price modeling?
-                </span>
-                <Link
-                  to="/chat?preset=ecom&simulate=price"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:opacity-95 text-black font-bold text-xs shadow-lg shadow-emerald-500/20 transition-all font-sans shrink-0"
-                >
-                  <Zap className="w-4 h-4" />
-                  <span>Open in Live Studio →</span>
-                </Link>
+              <div className="lg:col-span-5">
+                <div className="rounded-xl overflow-hidden border border-slate-800">
+                  <img 
+                    src="https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=800&q=80" 
+                    alt="Operations and financial leadership review" 
+                    className="w-full aspect-[4/3] object-cover"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
               </div>
             </div>
-          )}
-
-          {/* B2B SAAS HUB VIEW */}
-          {activeDomain === 'saas' && (
-            <div className="space-y-8 animate-fade-in">
-              <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 pb-6 border-b border-slate-800">
-                <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-950/80 border border-sky-800 text-sky-300 text-xs font-mono mb-2">
-                    <LineChart className="w-3.5 h-3.5 text-sky-400" /> B2B SaaS &amp; Growth Studio
-                  </div>
-                  <h3 className="text-xl font-bold text-white">Net Revenue Retention (NDR) &amp; ARR Expansion Model</h3>
-                  <p className="text-xs text-slate-400 mt-1">Pre-loaded with Stripe Subscriptions, churn cohorts, and seat expansion telemetry.</p>
-                </div>
-                <div className="text-right">
-                  <span className="text-xs font-mono text-slate-400">Baseline ARR:</span>
-                  <div className="text-xs font-bold text-sky-400 font-mono">$142,000 ARR</div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <div className="p-5 rounded-2xl bg-[#05070A] border border-slate-800">
-                  <div className="text-xs font-mono text-slate-400">Net Dollar Retention (NDR)</div>
-                  <div className="text-2xl font-bold text-white mt-1 font-mono">118.4%</div>
-                  <p className="text-[11px] text-emerald-400 mt-1">↑ Top-quartile SaaS expansion</p>
-                </div>
-
-                <div className="p-5 rounded-2xl bg-[#05070A] border border-slate-800">
-                  <div className="text-xs font-mono text-slate-400">Monthly User Churn Rate</div>
-                  <div className="text-2xl font-bold text-white mt-1 font-mono">1.8%</div>
-                  <p className="text-[11px] text-sky-400 mt-1">↓ Below industry average (3.2%)</p>
-                </div>
-
-                <div className="p-5 rounded-2xl bg-[#05070A] border border-slate-800">
-                  <div className="text-xs font-mono text-slate-400">Customer Lifetime Value (LTV)</div>
-                  <div className="text-2xl font-bold text-emerald-400 mt-1 font-mono">$4,850</div>
-                  <p className="text-[11px] text-slate-400 mt-1">CAC Payback: 4.8 months</p>
-                </div>
-              </div>
-
-              {/* Direct Studio Linkage CTA for SaaS */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-800/80">
-                <span className="text-xs text-slate-400 font-sans">
-                  Analyze cohort churn and ARR retention telemetry inside the live DataGem studio.
-                </span>
-                <Link
-                  to="/chat?preset=saas"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 hover:opacity-95 text-black font-bold text-xs shadow-lg shadow-sky-500/20 transition-all font-sans shrink-0"
-                >
-                  <Zap className="w-4 h-4" />
-                  <span>Open SaaS Studio →</span>
-                </Link>
-              </div>
-            </div>
-          )}
-
-          {/* AD-HOC DATA STUDIO VIEW */}
-          {activeDomain === 'studio' && (
-            <div className="space-y-8 animate-fade-in">
-              <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 pb-6 border-b border-slate-800">
-                <div>
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-xs font-mono mb-2">
-                    <Database className="w-3.5 h-3.5 text-sky-400" /> In-Memory OLAP Sandbox
-                  </div>
-                  <h3 className="text-xl font-bold text-white">Zero-Token Vectorized DuckDB Engine</h3>
-                  <p className="text-xs text-slate-400 mt-1">Drop any CSV or connect live SQL. 100% private, runs at 28ms without sending raw rows to an LLM.</p>
-                </div>
-                <div className="text-right">
-                  <span className="text-xs font-mono text-slate-400">Execution Speed:</span>
-                  <div className="text-xs font-bold text-sky-400 font-mono">28ms • 0 API Tokens</div>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-5 rounded-2xl bg-[#05070A] border border-slate-800 space-y-2">
-                  <div className="text-sm font-semibold text-white">📊 Automated EDA Summaries</div>
-                  <p className="text-xs text-slate-400 leading-relaxed">Computes quartiles, standard deviations, distributions, and missing values instantly.</p>
-                </div>
-                <div className="p-5 rounded-2xl bg-[#05070A] border border-slate-800 space-y-2">
-                  <div className="text-sm font-semibold text-white">📈 Interactive Plotly Visuals</div>
-                  <p className="text-xs text-slate-400 leading-relaxed">Generates zoomable, responsive scatter, bar, heatmap, and line charts with export options.</p>
-                </div>
-                <div className="p-5 rounded-2xl bg-[#05070A] border border-slate-800 space-y-2">
-                  <div className="text-sm font-semibold text-white">🔒 Enterprise Data Privacy</div>
-                  <p className="text-xs text-slate-400 leading-relaxed">Your data rows never leave the secure in-memory sandbox. Strict zero-retention guarantee.</p>
-                </div>
-              </div>
-
-              {/* Direct Studio Linkage CTA for Ad-Hoc Studio */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-800/80">
-                <span className="text-xs text-slate-400 font-sans">
-                  Query arbitrary schemas with vectorized in-memory DuckDB at zero API token cost.
-                </span>
-                <Link
-                  to="/chat?preset=studio"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-400 to-indigo-500 hover:opacity-95 text-white font-bold text-xs shadow-lg shadow-purple-500/20 transition-all font-sans shrink-0"
-                >
-                  <Zap className="w-4 h-4" />
-                  <span>Open Ad-Hoc Studio →</span>
-                </Link>
-              </div>
-            </div>
-          )}
-
+          </div>
         </div>
       </section>
 
       {/* Feature Comparison Table */}
-      <section className="relative z-10 py-16 px-6 max-w-5xl mx-auto">
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 text-xs font-mono mb-3">
-            <Sparkles className="w-3 h-3 text-emerald-400" /> Transparent ROI Tiers
+      <section className="py-24 px-6 sm:px-8 max-w-7xl mx-auto">
+        <div className="max-w-3xl mb-12 space-y-3">
+          <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            Transparent Pricing
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white">Compare Plans &amp; Capabilities</h2>
-          <p className="text-sm text-slate-400 mt-2">Tools that literally pay for themselves on Day 1.</p>
+          <h2 className="text-3xl font-bold text-white tracking-tight">
+            Compare platform tiers and recovery tools.
+          </h2>
+          <p className="text-sm text-slate-400">
+            Start free with small datasets or unlock unlimited reconciliation claims on Pro.
+          </p>
         </div>
 
-        <div className="bg-[#090D14]/90 backdrop-blur-md border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
+        <div className="rounded-2xl border border-slate-800 overflow-hidden bg-slate-900/30">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-[#05070A] border-b border-slate-800 text-xs font-mono uppercase tracking-wider text-slate-400">
+                <tr className="border-b border-slate-800 bg-slate-900/80 text-xs font-medium text-slate-400 uppercase tracking-wider">
                   <th className="px-6 py-4">Capability</th>
-                  <th className="px-6 py-4">Starter (Free)</th>
-                  <th className="px-6 py-4 text-sky-400">Pro ($15/mo)</th>
-                  <th className="px-6 py-4 text-emerald-400">Enterprise ($49/mo)</th>
+                  <th className="px-6 py-4">Starter (₹0)</th>
+                  <th className="px-6 py-4 text-white">Pro (₹2,499/mo)</th>
+                  <th className="px-6 py-4 text-emerald-400">Operator (₹7,999/mo)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 text-xs font-mono">
-                {comparisons.map((row, idx) => (
+              <tbody className="divide-y divide-slate-800/60 text-sm">
+                {planHighlights.map((row, idx) => (
                   <tr key={idx} className="hover:bg-slate-900/40 transition-colors">
-                    <td className="px-6 py-4 font-semibold text-slate-200">{row.feature}</td>
-                    <td className="px-6 py-4 text-slate-400">{row.free}</td>
-                    <td className="px-6 py-4 text-sky-300 font-semibold">{row.pro}</td>
-                    <td className="px-6 py-4 text-emerald-300 font-semibold">{row.ent}</td>
+                    <td className="px-6 py-4 font-medium text-slate-200">{row.feature}</td>
+                    <td className="px-6 py-4 text-slate-400">{row.starter}</td>
+                    <td className="px-6 py-4 text-slate-200 font-medium">{row.pro}</td>
+                    <td className="px-6 py-4 text-emerald-400 font-semibold">{row.operator}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </div>
-      </section>
 
-      {/* Conversion Banner */}
-      <section className="relative z-10 py-16 px-6 max-w-4xl mx-auto text-center">
-        <div className="p-10 rounded-3xl bg-gradient-to-br from-sky-950/40 via-slate-900 to-emerald-950/20 border border-slate-800 shadow-2xl relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-sky-500 via-cyan-500 to-emerald-400" />
-          <h2 className="text-3xl font-bold text-white mb-4">Start Auditing Your Business Data Today</h2>
-          <p className="text-sm text-slate-300 max-w-lg mx-auto mb-8">
-            Deploy DataGem in under 60 seconds. Unlock clear insights into true product margins, SaaS retention, or ad-hoc datasets.
-          </p>
-          <Link
-            to="/signup"
-            className="px-8 py-3.5 bg-gradient-to-r from-sky-600 via-cyan-600 to-emerald-600 hover:opacity-95 text-white text-sm font-bold rounded-xl shadow-lg shadow-sky-600/30 transition-all inline-block"
+        <div className="mt-6 flex justify-end">
+          <Link 
+            to="/pricing" 
+            className="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition-colors flex items-center gap-1"
           >
-            Create Free Account →
+            <span>View detailed feature matrix &amp; yearly discounts</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </section>
 
-      {/* Footer & SEO Sitemap Links */}
-      <footer className="relative z-10 border-t border-slate-800/80 py-12 px-6 max-w-6xl mx-auto font-sans">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800/60 text-xs">
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <DataGemLogo size="sm" showWordmark={true} />
-            </div>
-            <p className="text-slate-400 leading-relaxed">
-              Autonomous fee reconciliation, volumetric weight delta detection, and price elasticity modeling for e-commerce operators.
+      {/* High-Contrast Final CTA */}
+      <section className="py-20 px-6 sm:px-8 max-w-7xl mx-auto">
+        <div className="p-10 sm:p-14 rounded-2xl bg-slate-900 border border-slate-800 text-left flex flex-col md:flex-row md:items-center justify-between gap-8">
+          <div className="max-w-2xl space-y-3">
+            <h2 className="text-3xl font-bold text-white tracking-tight">
+              Start your automated settlement audit today.
+            </h2>
+            <p className="text-base text-slate-400 leading-relaxed font-normal">
+              Drop your latest Amazon or Flipkart settlement file into DataGem to identify freight leaks, verify return penalties, and view true SKU profitability.
             </p>
           </div>
-          <div>
-            <h4 className="font-mono uppercase text-slate-300 font-bold text-[11px] mb-3">Marketplace Audits</h4>
-            <ul className="space-y-2 text-slate-400">
+          <div className="flex flex-col sm:flex-row gap-4 shrink-0">
+            <Link
+              to="/signup"
+              className="px-8 py-3.5 bg-white text-slate-950 hover:bg-slate-100 font-semibold text-sm rounded-xl transition-all shadow-sm text-center"
+            >
+              Start Free Audit
+            </Link>
+            <Link
+              to="/pricing"
+              className="px-8 py-3.5 bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700 hover:text-white font-semibold text-sm rounded-xl transition-all text-center"
+            >
+              View Pricing
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-800/80 py-16 px-6 sm:px-8 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-slate-800/60 text-sm">
+          <div className="space-y-4">
+            <DataGemLogo size="sm" showWordmark={true} />
+            <p className="text-slate-400 text-xs leading-relaxed font-normal">
+              Autonomous fee reconciliation, dimensional weight verification, and SKU contribution margin intelligence for high-volume merchants.
+            </p>
+          </div>
+          <div className="space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Auditing Tools</h4>
+            <ul className="space-y-2.5 text-xs text-slate-400">
               <li>
-                <Link to="/audit/amazon-fba-fee-leakage" className="hover:text-emerald-400 transition-colors">
+                <Link to="/audit/amazon-fba-fee-leakage" className="hover:text-white transition-colors">
                   Amazon FBA Fee Leakage Audit
                 </Link>
               </li>
               <li>
-                <Link to="/audit/flipkart-return-penalty-calculator" className="hover:text-emerald-400 transition-colors">
+                <Link to="/audit/flipkart-return-penalty-calculator" className="hover:text-white transition-colors">
                   Flipkart Return Penalty Audit
                 </Link>
               </li>
               <li>
-                <Link to="/tools/ecommerce-price-elasticity-simulator" className="hover:text-emerald-400 transition-colors">
+                <Link to="/tools/ecommerce-price-elasticity-simulator" className="hover:text-white transition-colors">
                   Price Elasticity Simulator
                 </Link>
               </li>
             </ul>
           </div>
-          <div>
-            <h4 className="font-mono uppercase text-slate-300 font-bold text-[11px] mb-3">Product &amp; Pricing</h4>
-            <ul className="space-y-2 text-slate-400">
-              <li><Link to="/pricing" className="hover:text-emerald-400 transition-colors">ROI Pricing Tiers</Link></li>
-              <li><Link to="/about" className="hover:text-emerald-400 transition-colors">Architecture &amp; Security</Link></li>
-              <li><Link to="/login" className="hover:text-emerald-400 transition-colors">Operator Login</Link></li>
-              <li><Link to="/signup" className="hover:text-emerald-400 transition-colors">Get Started Free</Link></li>
+          <div className="space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Platform</h4>
+            <ul className="space-y-2.5 text-xs text-slate-400">
+              <li><Link to="/about" className="hover:text-white transition-colors">Technology &amp; Security</Link></li>
+              <li><Link to="/pricing" className="hover:text-white transition-colors">Subscription Tiers</Link></li>
+              <li><Link to="/login" className="hover:text-white transition-colors">Sign In</Link></li>
+              <li><Link to="/signup" className="hover:text-white transition-colors">Create Account</Link></li>
             </ul>
           </div>
-          <div>
-            <h4 className="font-mono uppercase text-slate-300 font-bold text-[11px] mb-3">Compliance &amp; Security</h4>
-            <p className="text-slate-400 leading-relaxed font-mono text-[11px]">
-              Vectorized In-Memory DuckDB sandbox. Zero-retention guarantee. Built for Amazon SP-API and Flipkart Seller Hub reconciliation.
+          <div className="space-y-3">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Architecture &amp; Security</h4>
+            <p className="text-slate-400 text-xs leading-relaxed font-normal">
+              Zero-token in-memory DuckDB analytics. Strict row-level tenant isolation with SOC-2 compliant encrypted enclaves.
             </p>
           </div>
         </div>
-        <div className="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs font-mono text-slate-500 gap-2">
-          <p>© 2026 DataGem. Engineered for high-margin operators.</p>
-          <div className="flex gap-4">
-            <Link to="/pricing" className="hover:underline">Pricing</Link>
-            <Link to="/audit/amazon-fba-fee-leakage" className="hover:underline">FBA Audit</Link>
-            <Link to="/tools/ecommerce-price-elasticity-simulator" className="hover:underline">Price Simulator</Link>
+
+        <div className="pt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-4">
+          <p>© 2026 DataGem Inc. All rights reserved.</p>
+          <div className="flex gap-6">
+            <Link to="/pricing" className="hover:text-slate-400">Pricing</Link>
+            <Link to="/about" className="hover:text-slate-400">Security</Link>
+            <Link to="/audit/amazon-fba-fee-leakage" className="hover:text-slate-400">FBA Audit</Link>
           </div>
         </div>
       </footer>

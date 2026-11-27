@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Check, Sparkles, Terminal, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
+import { Check, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import CheckoutModal from './CheckoutModal';
 import SEO from './SEO';
@@ -18,12 +17,12 @@ export default function Pricing() {
     {
       id: "starter",
       name: "Starter Analyst",
-      badge: "Free Exploration",
+      badge: "Free Tier",
       price_monthly_inr: "₹0",
       price_monthly_usd: "$0",
       price_yearly_inr: "₹0",
       price_yearly_usd: "$0",
-      description: "For individual founders and solo operators exploring small datasets.",
+      description: "For individual founders and operators exploring settlement audit data.",
       features: [
         "15 Natural Language queries / day",
         "CSV & Excel upload support (up to 10MB)",
@@ -32,18 +31,17 @@ export default function Pricing() {
         "Community support"
       ],
       cta: "Get Started Free",
-      popular: false,
-      tierColor: "sky"
+      popular: false
     },
     {
       id: "pro",
       name: "Pro Growth",
-      badge: "High Value",
+      badge: "Growing Merchants",
       price_monthly_inr: "₹2,499",
       price_monthly_usd: "$29",
       price_yearly_inr: "₹1,999",
       price_yearly_usd: "$24",
-      description: "For growing merchants needing unlimited queries and dispute recovery.",
+      description: "For growing merchants needing automated dispute filing and daily auditing.",
       features: [
         "150 DuckDB OLAP queries / day",
         "100MB dataset file uploads",
@@ -54,18 +52,17 @@ export default function Pricing() {
         "Email support (24h SLA)"
       ],
       cta: "Start 14-Day Pro Pilot",
-      popular: false,
-      tierColor: "cyan"
+      popular: false
     },
     {
       id: "operator",
-      name: "Autonomous Operator with Continuous Intelligence",
-      badge: "Flagship Engine",
+      name: "Autonomous Operator",
+      badge: "Most Popular",
       price_monthly_inr: "₹7,999",
       price_monthly_usd: "$99",
       price_yearly_inr: "₹6,499",
       price_yearly_usd: "$79",
-      description: "Hands-free continuous intelligence, scheduled briefings, and unlimited dispute recovery.",
+      description: "Hands-free continuous intelligence, custom scheduled briefings, and unlimited dispute recovery.",
       features: [
         "Everything in Pro Growth with Unlimited queries",
         "Full Custom Watchdog Sentinel (Custom days, hours & daily alerts)",
@@ -76,13 +73,12 @@ export default function Pricing() {
         "Priority WhatsApp & Founder Support (3 Team Seats)"
       ],
       cta: "Deploy Autonomous Engine",
-      popular: true,
-      tierColor: "emerald"
+      popular: true
     },
     {
       id: "enterprise",
       name: "Enterprise Scale",
-      badge: "Full Power",
+      badge: "Multi-Brand Scale",
       price_monthly_inr: "₹24,999",
       price_monthly_usd: "$299",
       price_yearly_inr: "₹19,999",
@@ -97,14 +93,13 @@ export default function Pricing() {
         "Audit Trail Compliance Logging & SLA Guarantee",
         "Dedicated Solutions Engineer & Custom Normalizer"
       ],
-      cta: "Talk to Enterprise Sales",
-      popular: false,
-      tierColor: "sky"
+      cta: "Contact Enterprise Sales",
+      popular: false
     }
   ];
 
   return (
-    <div className="min-h-screen bg-[#05070A] text-slate-100 font-sans tracking-tight py-16 px-4 sm:px-6 relative overflow-hidden selection:bg-emerald-500 selection:text-black">
+    <div className="min-h-screen bg-[#0A0D14] text-slate-100 font-sans tracking-tight selection:bg-emerald-500 selection:text-black">
       <SEO
         title="DataGem Pricing & Plans | Starter, Pro Growth & Enterprise Tiers"
         description="Choose the right continuous intelligence plan for your store. Recover Amazon and Flipkart fee overcharges, simulate price elasticity, and automate Monday morning watchdog briefings."
@@ -118,227 +113,212 @@ export default function Pricing() {
           "description": "Flexible plans starting at $0 for individual founders up to Enterprise Scale."
         }}
       />
-      
-      {/* Deep Obsidian & Cyan Ambient Glow */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
-        <motion.div 
-          animate={{ scale: [1, 1.2, 1], rotate: [0, 45, 0] }}
-          transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-          className="absolute -top-[15%] -left-[10%] w-[55vw] h-[55vw] rounded-full bg-sky-600/15 blur-[160px]" 
-        />
-        <motion.div 
-          animate={{ scale: [1, 1.25, 1], rotate: [0, -45, 0] }}
-          transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-          className="absolute bottom-[-15%] -right-[10%] w-[65vw] h-[65vw] rounded-full bg-emerald-600/10 blur-[170px]" 
-        />
-      </div>
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        
-        {/* Navigation */}
-        <nav className="flex justify-between items-center mb-12 pb-4 border-b border-slate-800/80">
-          <Link to="/" className="flex items-center gap-2.5 text-xs font-mono text-slate-300 hover:text-white transition-colors">
-            <DataGemLogo size="sm" showWordmark={true} />
-            <span className="hidden sm:inline text-slate-500">|</span>
-            <span className="hidden sm:inline text-slate-400">Pricing</span>
+      {/* Navigation Header */}
+      <header className="sticky top-0 z-50 bg-[#0A0D14]/90 backdrop-blur-md border-b border-slate-800/60">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 h-20 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-3">
+            <DataGemLogo size="md" showWordmark={true} />
           </Link>
-          <div className="flex items-center gap-4 text-xs font-mono">
-            <Link to="/" className="text-slate-400 hover:text-sky-300">Home</Link>
-            <Link to="/about" className="text-slate-400 hover:text-sky-300">Architecture</Link>
-            <Link to="/audit/amazon-fba-fee-leakage" className="hidden sm:inline text-slate-400 hover:text-emerald-300">FBA Audit</Link>
-            {user ? (
-              <Link to="/chat" className="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20">Go to Studio →</Link>
-            ) : (
-              <Link to="/login" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:text-white">Sign In</Link>
-            )}
-          </div>
-        </nav>
 
-        {/* Pricing Header */}
-        <div className="text-center max-w-3xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-xs font-mono uppercase tracking-widest mb-4 shadow-[0_0_15px_rgba(16,185,129,0.3)]">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-400" /> High-Density Value Ladder
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+            <Link to="/" className="hover:text-white transition-colors">Home</Link>
+            <Link to="/about" className="hover:text-white transition-colors">Architecture</Link>
+            <Link to="/pricing" className="text-white font-semibold">Pricing</Link>
+            <Link to="/audit/amazon-fba-fee-leakage" className="hover:text-white transition-colors">FBA Audit</Link>
+          </nav>
+
+          <div className="flex items-center gap-4">
+            <Link to="/login" className="text-sm font-medium text-slate-300 hover:text-white transition-colors px-3 py-2">
+              Sign In
+            </Link>
+            <Link to="/signup" className="px-5 py-2.5 bg-white text-slate-950 hover:bg-slate-100 font-semibold text-xs rounded-xl transition-all shadow-sm">
+              Start Free Audit
+            </Link>
           </div>
-          <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-4 font-sans">
-            Predictable pricing for <br />
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-sky-400 via-cyan-300 to-emerald-400 drop-shadow-[0_0_25px_rgba(56,189,248,0.3)]">
-              continuous intelligence.
-            </span>
+        </div>
+      </header>
+
+      {/* Main Container */}
+      <main className="max-w-7xl mx-auto px-6 sm:px-8 py-20 sm:py-28 space-y-16">
+        
+        {/* Header & Plan Toggles */}
+        <section className="space-y-6 max-w-3xl">
+          <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            Transparent Pricing
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12]">
+            Predictable plans designed to pay for themselves.
           </h1>
-          <p className="text-sm text-slate-400 font-normal leading-relaxed">
-            Replace 20+ hours of manual spreadsheet reconciliation with automated Monday briefings and verified clawback claims.
+          <p className="text-base text-slate-400 leading-relaxed font-normal">
+            Automate marketplace settlement audits, reclaim carrier overcharges, and track unit margins across every channel.
           </p>
 
-          {/* Currency and Billing Period Toggles */}
-          <div className="flex flex-wrap items-center justify-center gap-4 mt-8">
-            <div className="bg-[#090D14] p-1 rounded-xl border border-slate-800 flex items-center gap-1 font-mono text-xs">
+          {/* Currency and Billing Controls */}
+          <div className="pt-2 flex flex-wrap items-center gap-4">
+            <div className="p-1 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-1 text-xs">
               <button
                 onClick={() => setBillingPeriod('monthly')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  billingPeriod === 'monthly' ? 'bg-sky-500 text-white font-bold' : 'text-slate-400 hover:text-white'
+                className={`px-3.5 py-1.5 rounded-lg font-medium transition-colors ${
+                  billingPeriod === 'monthly' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white'
                 }`}
               >
-                Monthly
+                Monthly billing
               </button>
               <button
                 onClick={() => setBillingPeriod('yearly')}
-                className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
-                  billingPeriod === 'yearly' ? 'bg-emerald-500 text-black font-bold' : 'text-slate-400 hover:text-white'
+                className={`px-3.5 py-1.5 rounded-lg font-medium transition-colors flex items-center gap-1.5 ${
+                  billingPeriod === 'yearly' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white'
                 }`}
               >
-                <span>Yearly</span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-black/40 text-emerald-200">Save 20%</span>
+                <span>Yearly billing</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-semibold">20% off</span>
               </button>
             </div>
 
-            <div className="bg-[#090D14] p-1 rounded-xl border border-slate-800 flex items-center gap-1 font-mono text-xs">
+            <div className="p-1 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-1 text-xs">
               <button
                 onClick={() => setCurrency('INR')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  currency === 'INR' ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white'
+                className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                  currency === 'INR' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 ₹ INR
               </button>
               <button
                 onClick={() => setCurrency('USD')}
-                className={`px-3 py-1.5 rounded-lg transition-all ${
-                  currency === 'USD' ? 'bg-slate-800 text-white font-bold' : 'text-slate-400 hover:text-white'
+                className={`px-3 py-1.5 rounded-lg font-medium transition-colors ${
+                  currency === 'USD' ? 'bg-slate-800 text-white font-semibold' : 'text-slate-400 hover:text-white'
                 }`}
               >
                 $ USD
               </button>
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* 4-Tier Pricing Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
-          {plans.map((p, idx) => {
+        {/* 4-Tier Plan Grid */}
+        <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+          {plans.map((p) => {
             const displayPrice = currency === 'INR' 
               ? (billingPeriod === 'yearly' ? p.price_yearly_inr : p.price_monthly_inr)
               : (billingPeriod === 'yearly' ? p.price_yearly_usd : p.price_monthly_usd);
 
             return (
-              <motion.div
+              <div
                 key={p.id}
-                initial={{ opacity: 0, y: 25 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                whileHover={{ y: -6 }}
-                className={`p-6 rounded-3xl backdrop-blur-xl transition-all relative overflow-hidden flex flex-col justify-between ${
+                className={`p-8 rounded-2xl flex flex-col justify-between transition-all ${
                   p.popular
-                    ? 'bg-gradient-to-b from-[#0c1e28] to-[#090D14] border-2 border-emerald-500/80 shadow-[0_0_40px_rgba(16,185,129,0.2)]'
-                    : 'bg-[#090D14]/90 border border-slate-800/80 hover:border-slate-700'
+                    ? 'bg-slate-900 border-2 border-emerald-500/80 shadow-md'
+                    : 'bg-slate-900/40 border border-slate-800/80 hover:border-slate-700'
                 }`}
               >
-                {/* Popular Flagship Glow Ribbon */}
-                {p.popular && (
-                  <div className="absolute top-0 right-0 bg-gradient-to-l from-emerald-500 to-sky-500 text-black text-[10px] font-mono font-extrabold uppercase tracking-widest px-4 py-1 rounded-bl-xl shadow-md">
-                    {p.badge}
-                  </div>
-                )}
-
                 <div>
-                  <div className="mb-4">
-                    {!p.popular && (
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-semibold uppercase">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      {p.name}
+                    </span>
+                    {p.popular && (
+                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
                         {p.badge}
                       </span>
                     )}
-                    <h3 className="text-lg font-bold text-white font-sans mt-2 leading-snug">
-                      {p.name}
-                    </h3>
-                    <p className="text-xs text-slate-400 mt-2 min-h-[36px] font-sans leading-relaxed">
-                      {p.description}
-                    </p>
                   </div>
 
-                  <div className="my-6 pb-6 border-b border-slate-800">
+                  <div className="mb-4">
                     <div className="flex items-baseline gap-1">
-                      <span className={`text-3xl font-extrabold font-mono tracking-tight ${p.popular ? 'text-emerald-400' : 'text-white'}`}>
+                      <span className="text-3xl font-bold text-white tracking-tight">
                         {displayPrice}
                       </span>
-                      <span className="text-xs text-slate-500 font-mono">/ month</span>
+                      <span className="text-xs text-slate-400">/ month</span>
                     </div>
                     {billingPeriod === 'yearly' && p.id !== 'starter' && (
-                      <span className="text-[10px] text-emerald-400 font-mono mt-1 block">
-                        Billed annually (20% savings applied)
-                      </span>
+                      <div className="text-xs text-emerald-400 mt-1">
+                        Billed annually (save 20%)
+                      </div>
                     )}
                   </div>
 
-                  <div className="space-y-3 mb-8">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400 block font-semibold">
-                      Included Capabilities:
-                    </span>
+                  <p className="text-xs text-slate-400 leading-relaxed font-normal mb-6 min-h-[40px]">
+                    {p.description}
+                  </p>
+
+                  <div className="space-y-3 pt-6 border-t border-slate-800 mb-8">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      Includes:
+                    </div>
                     {p.features.map((feat, fIdx) => (
-                      <div key={fIdx} className="flex items-start gap-2.5 text-xs text-slate-300 font-sans">
-                        <Check className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${p.popular ? 'text-emerald-400' : 'text-sky-400'}`} />
+                      <div key={fIdx} className="flex items-start gap-2.5 text-xs text-slate-300">
+                        <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
                         <span className="leading-tight">{feat}</span>
                       </div>
                     ))}
                   </div>
                 </div>
 
-                {p.id === 'starter' ? (
-                  <Link
-                    to={user ? "/chat" : "/signup"}
-                    className="w-full py-3 rounded-xl font-bold font-sans text-xs flex items-center justify-center gap-2 transition-all shadow-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white"
-                  >
-                    <span>{p.cta}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (user) {
-                        setSelectedPlanForCheckout(p);
-                      } else {
-                        navigate(`/signup?plan=${p.id}`);
-                      }
-                    }}
-                    className={`w-full py-3 rounded-xl font-bold font-sans text-xs flex items-center justify-center gap-2 transition-all shadow-md ${
-                      p.popular
-                        ? 'bg-gradient-to-r from-sky-500 via-cyan-500 to-emerald-500 hover:opacity-95 text-black shadow-emerald-500/25'
-                        : 'bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white'
-                    }`}
-                  >
-                    <span>{p.cta}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </motion.div>
+                <div>
+                  {p.id === 'starter' ? (
+                    <Link
+                      to={user ? "/chat" : "/signup"}
+                      className="w-full py-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all bg-slate-800 hover:bg-slate-700 text-white border border-slate-700"
+                    >
+                      <span>{p.cta}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (user) {
+                          setSelectedPlanForCheckout(p);
+                        } else {
+                          navigate(`/signup?plan=${p.id}`);
+                        }
+                      }}
+                      className={`w-full py-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all ${
+                        p.popular
+                          ? 'bg-white text-slate-950 hover:bg-slate-100 shadow-sm'
+                          : 'bg-slate-800 hover:bg-slate-700 text-white border border-slate-700'
+                      }`}
+                    >
+                      <span>{p.cta}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+              </div>
             );
           })}
-        </div>
+        </section>
 
-        {/* Feature Comparison Highlights */}
-        <div className="mt-16 p-8 rounded-3xl bg-[#090D14]/80 border border-slate-800 max-w-4xl mx-auto">
-          <div className="flex items-center gap-3 mb-6">
-            <ShieldCheck className="w-6 h-6 text-emerald-400" />
-            <div>
-              <h4 className="text-base font-bold text-white font-sans">Enterprise-Grade Security by Design</h4>
-              <p className="text-xs text-slate-400 font-sans">AST Python sandbox validation, Zero-Trust DuckDB compute, and standard compliance.</p>
-            </div>
+        {/* Security & Infrastructure Guarantee */}
+        <section className="p-8 sm:p-10 rounded-2xl bg-slate-900/40 border border-slate-800">
+          <div className="flex items-center gap-3 mb-4">
+            <ShieldCheck className="w-5 h-5 text-emerald-400" />
+            <h3 className="text-lg font-bold text-white">Enterprise Security &amp; Compliance</h3>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center font-mono text-xs text-slate-300 pt-4 border-t border-slate-800/80">
-            <div><span className="text-emerald-400 block font-bold text-sm">0 Tokens</span> In-Memory OLAP</div>
-            <div><span className="text-sky-400 block font-bold text-sm">&lt; 50ms</span> Average Latency</div>
-            <div><span className="text-emerald-400 block font-bold text-sm">100% Verified</span> Math Formulas</div>
-            <div><span className="text-sky-400 block font-bold text-sm">256-bit</span> TLS + Snappy Vault</div>
-          </div>
-        </div>
+          <p className="text-sm text-slate-400 leading-relaxed font-normal max-w-3xl">
+            All DataGem plans include in-memory zero-retention processing, TLS encryption, strict row-level security, and rate-limiting defense against brute-force attacks.
+          </p>
+        </section>
 
-      </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-800/80 py-12 px-6 sm:px-8 max-w-7xl mx-auto text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <p>© 2026 DataGem Inc. All rights reserved.</p>
+        <div className="flex gap-6">
+          <Link to="/" className="hover:text-slate-400">Home</Link>
+          <Link to="/about" className="hover:text-slate-400">Architecture</Link>
+          <Link to="/audit/amazon-fba-fee-leakage" className="hover:text-slate-400">FBA Audit</Link>
+        </div>
+      </footer>
 
       <CheckoutModal
         isOpen={!!selectedPlanForCheckout}
         onClose={() => setSelectedPlanForCheckout(null)}
         selectedPlan={selectedPlanForCheckout}
         onUpgradeSuccess={() => {
-          // Stay on pricing or navigate to chat
           navigate('/chat');
         }}
       />

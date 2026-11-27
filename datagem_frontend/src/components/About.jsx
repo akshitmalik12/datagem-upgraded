@@ -1,18 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { 
   Database, 
   Receipt, 
   AlertTriangle, 
   Sliders, 
-  Sparkles, 
-  ShieldCheck, 
-  Zap, 
+  CheckCircle2, 
   ArrowRight,
-  TrendingUp,
-  Cpu,
-  Home
+  ShieldCheck,
+  Cpu
 } from 'lucide-react';
 import SEO from './SEO';
 import DataGemLogo from './DataGemLogo';
@@ -20,33 +16,29 @@ import DataGemLogo from './DataGemLogo';
 export default function About() {
   const architectures = [
     {
-      title: "1. Vectorized In-Memory DuckDB",
-      icon: <Database className="w-5 h-5 text-sky-400" />,
+      title: "Vectorized In-Memory DuckDB Engine",
       badge: "Sub-50ms Execution",
-      desc: "Unlike standard AI wrappers that send full tables over expensive LLM API calls, DataGem loads your store transactions into a native DuckDB vectorized column-store. Aggregations, fee sums, and dimensional grouping happen locally in ~42 milliseconds with mathematically proven accuracy."
+      desc: "Unlike standard AI wrappers that pass entire database tables over cloud LLM endpoints, DataGem processes store transactions directly inside an in-memory DuckDB columnar engine. Analytical queries, aggregations, and dimensional grouping execute locally in ~42 milliseconds with mathematical accuracy."
     },
     {
-      title: "2. Autonomous Clawback Dispute Engine",
-      icon: <Receipt className="w-5 h-5 text-emerald-400" />,
-      badge: "Direct Cash ROI",
-      desc: "Amazon and Flipkart systematically miscalculate volumetric weights, logistics fees, and customer return credits. DataGem audits every order ID against your master catalog specifications, generates concrete overcharge calculations, and outputs ready-to-submit reimbursement tickets."
+      title: "Automated Marketplace Dispute Generator",
+      badge: "Verified Cash Claims",
+      desc: "Carriers and e-commerce platforms systematically miscalculate volumetric weights, pick-and-pack rates, and customer return shipping penalties. DataGem cross-references each order ID against your master catalog specifications, quantifies the exact financial loss, and generates dispute packets formatted to statutory marketplace standards."
     },
     {
-      title: "3. Contribution Margin (CM3) & Bleeders Audit",
-      icon: <AlertTriangle className="w-5 h-5 text-rose-400" />,
-      badge: "True Bankable Cash",
-      desc: "High top-line GMV often hides catastrophic SKU losses. DataGem factors in COGS, marketplace commissions, reverse logistics penalties, and payment gateway splits to reveal which products actually add cash to your bank account."
+      title: "Contribution Margin (CM3) Reconciliation",
+      badge: "Net Bankable Profit",
+      desc: "High top-line GMV frequently masks negative SKU-level unit economics. DataGem consolidates cost of goods sold (COGS), platform commissions, reverse logistics surcharges, and payment gateway splits to isolate true net bankable profit across your catalog."
     },
     {
-      title: "4. Dynamic Price Elasticity Modeling",
-      icon: <Sliders className="w-5 h-5 text-purple-400" />,
-      badge: "Margin Expansion",
-      desc: "Using historical demand response, DataGem models the trade-off between price increases and unit volume. Operators can simulate price adjustments to discover the sweet spot where net bankable cash is maximized."
+      title: "Dynamic Price Elasticity Simulation",
+      badge: "Demand Modeling",
+      desc: "Using empirical demand curves and historical order response, DataGem models the trade-off between price changes and unit volume. Operators can simulate price adjustments to identify the price point where net contribution profit is maximized."
     }
   ];
 
   return (
-    <div className="min-h-screen bg-[#05070A] text-slate-100 font-sans tracking-tight selection:bg-emerald-500 selection:text-black relative overflow-hidden py-16 px-6">
+    <div className="min-h-screen bg-[#0A0D14] text-slate-100 font-sans tracking-tight selection:bg-emerald-500 selection:text-black">
       <SEO
         title="About DataGem | Vectorized DuckDB Architecture & Profit Engine"
         description="Learn why DataGem is not another AI wrapper. Discover how our zero-token in-memory DuckDB engine and autonomous clawback algorithms recover marketplace profits."
@@ -60,84 +52,137 @@ export default function About() {
           "description": "Technical architecture overview of the DataGem zero-token in-memory OLAP reconciliation engine."
         }}
       />
-      
-      {/* Tri-Tone Ambient Orbs */}
-      <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
-        <div className="absolute top-[-10%] left-[-10%] w-[50vw] h-[50vw] rounded-full bg-purple-600/15 blur-[160px]" />
-        <div className="absolute top-[30%] right-[-10%] w-[50vw] h-[50vw] rounded-full bg-sky-600/15 blur-[160px]" />
-        <div className="absolute bottom-[-10%] left-[20%] w-[60vw] h-[60vw] rounded-full bg-emerald-600/12 blur-[170px]" />
-      </div>
 
-      <div className="max-w-4xl mx-auto relative z-10">
-        
-        {/* Navigation */}
-        <nav className="flex justify-between items-center mb-16 pb-6 border-b border-slate-800">
-          <Link to="/" className="flex items-center gap-2.5 text-xs font-mono text-slate-300 hover:text-white transition-colors">
-            <DataGemLogo size="sm" showWordmark={true} />
-            <span className="hidden sm:inline text-slate-500">|</span>
-            <span className="hidden sm:inline text-slate-400">Architecture</span>
+      {/* Navigation Header */}
+      <header className="sticky top-0 z-50 bg-[#0A0D14]/90 backdrop-blur-md border-b border-slate-800/60">
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 h-20 flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-3">
+            <DataGemLogo size="md" showWordmark={true} />
           </Link>
-          <div className="flex items-center gap-4 text-xs font-mono">
-            <Link to="/" className="text-slate-400 hover:text-sky-300">Home</Link>
-            <Link to="/pricing" className="text-slate-400 hover:text-sky-300">Pricing</Link>
-            <Link to="/audit/amazon-fba-fee-leakage" className="hidden sm:inline text-slate-400 hover:text-emerald-300">FBA Audit</Link>
-            <Link to="/login" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:text-white">Sign In</Link>
-          </div>
-        </nav>
 
-        {/* Title */}
-        <header className="text-center mb-16">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-sky-500/40 bg-sky-500/10 text-sky-300 text-xs font-mono mb-4">
-            <Cpu className="w-3.5 h-3.5 text-emerald-400" /> Technology &amp; Competitive Moat
+          <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+            <Link to="/" className="hover:text-white transition-colors">Home</Link>
+            <Link to="/about" className="text-white font-semibold">Architecture</Link>
+            <Link to="/pricing" className="hover:text-white transition-colors">Pricing</Link>
+            <Link to="/audit/amazon-fba-fee-leakage" className="hover:text-white transition-colors">FBA Audit</Link>
+          </nav>
+
+          <div className="flex items-center gap-4">
+            <Link to="/login" className="text-sm font-medium text-slate-300 hover:text-white transition-colors px-3 py-2">
+              Sign In
+            </Link>
+            <Link to="/signup" className="px-5 py-2.5 bg-white text-slate-950 hover:bg-slate-100 font-semibold text-xs rounded-xl transition-all shadow-sm">
+              Start Free Audit
+            </Link>
           </div>
-          <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-white mb-4">
-            Why DataGem is <br />
-            <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-400 via-sky-400 to-emerald-400">
-              Not Another AI Wrapper
-            </span>
+        </div>
+      </header>
+
+      {/* Main Content Container */}
+      <main className="max-w-5xl mx-auto px-6 sm:px-8 py-20 sm:py-28 space-y-20">
+        
+        {/* Header Section */}
+        <section className="space-y-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-slate-800 bg-slate-900/60 text-slate-300 text-xs font-medium">
+            <Cpu className="w-3.5 h-3.5 text-emerald-400" />
+            <span>Architecture &amp; Data Integrity</span>
+          </div>
+
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-white leading-[1.15]">
+            Engineered for deterministic precision, not probabilistic guessing.
           </h1>
-          <p className="text-sm md:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
-            Standard AI wrappers send customer data to cloud APIs and hallucinate simple arithmetic. DataGem combines deterministic in-memory C++ execution with autonomous e-commerce profit recovery.
-          </p>
-        </header>
 
-        {/* Deep Dive Cards */}
-        <section className="space-y-6 mb-16" aria-label="Core Architectural Pillars">
-          <h2 className="sr-only">DataGem Architectural Pillars</h2>
-          {architectures.map((arch, idx) => (
-            <article key={idx} className="p-6 md:p-8 rounded-2xl bg-[#090D14] border border-slate-800 hover:border-slate-700 transition-colors">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
-                <div className="flex items-center gap-3">
-                  <div className="p-2 bg-[#05070A] rounded-xl border border-slate-800">
-                    {arch.icon}
-                  </div>
-                  <h3 className="text-lg font-bold text-white">{arch.title}</h3>
-                </div>
-                <span className="text-[10px] font-mono px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-emerald-400">
-                  {arch.badge}
-                </span>
-              </div>
-              <p className="text-xs md:text-sm text-slate-400 leading-relaxed font-sans mt-2">
-                {arch.desc}
-              </p>
-            </article>
-          ))}
+          <p className="text-lg text-slate-400 leading-relaxed font-normal max-w-3xl">
+            Generic AI wrappers route transactional data through remote language models that approximate numbers and fail at scale. DataGem combines high-performance columnar C++ compute with automated dispute workflows to guarantee exact ledger reconciliation.
+          </p>
         </section>
 
-        {/* Call to action */}
-        <section className="p-8 rounded-3xl bg-gradient-to-br from-purple-950/40 via-sky-950/30 to-emerald-950/20 border border-slate-800 text-center relative overflow-hidden" aria-label="Call to Action">
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-purple-500 via-sky-500 to-emerald-400" />
-          <h2 className="text-xl font-bold text-white mb-2">Ready to run an autonomous profit audit?</h2>
-          <p className="text-xs text-slate-400 max-w-md mx-auto mb-6">Connect your store or drop in a settlement CSV in under 60 seconds.</p>
+        {/* Technical Architecture Pillars */}
+        <section className="space-y-8" aria-label="Core Architectural Pillars">
+          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            Core Architectural Principles
+          </h2>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {architectures.map((arch, idx) => (
+              <div 
+                key={idx} 
+                className="p-8 rounded-2xl bg-slate-900/40 border border-slate-800/80 hover:border-slate-700 transition-colors space-y-4"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-slate-400">0{idx + 1}</span>
+                  <span className="text-xs font-medium text-emerald-400 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
+                    {arch.badge}
+                  </span>
+                </div>
+                <h3 className="text-xl font-semibold text-white tracking-tight">
+                  {arch.title}
+                </h3>
+                <p className="text-sm text-slate-400 leading-relaxed font-normal">
+                  {arch.desc}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Security & Tenant Isolation */}
+        <section className="p-8 sm:p-10 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-6">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">
+            <ShieldCheck className="w-4 h-4" />
+            <span>Enterprise Zero-Retention Security</span>
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
+            Your proprietary store data never trains public models.
+          </h2>
+          <p className="text-sm text-slate-400 leading-relaxed font-normal">
+            Every transaction, settlement ledger, and master catalog document uploaded to DataGem is isolated inside dedicated memory workspaces. Our infrastructure operates on a zero-retention policy with strict row-level security and SOC-2 compliant encryption in transit and at rest.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-800 text-sm">
+            <div className="space-y-1">
+              <div className="font-semibold text-white">In-Memory Sandbox</div>
+              <div className="text-xs text-slate-400">Ephemeral execution with instant memory collection</div>
+            </div>
+            <div className="space-y-1">
+              <div className="font-semibold text-white">Row-Level Security</div>
+              <div className="text-xs text-slate-400">Cryptographically separated tenant databases</div>
+            </div>
+            <div className="space-y-1">
+              <div className="font-semibold text-white">HttpOnly Cookies</div>
+              <div className="text-xs text-slate-400">Zero credentials in local browser storage</div>
+            </div>
+          </div>
+        </section>
+
+        {/* Bottom CTA */}
+        <section className="p-10 rounded-2xl bg-slate-900 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold text-white tracking-tight">
+              Ready to audit your store settlement reports?
+            </h2>
+            <p className="text-sm text-slate-400">
+              Upload your latest report to view overcharges and contribution margin metrics.
+            </p>
+          </div>
           <Link
             to="/signup"
-            className="px-6 py-3 bg-gradient-to-r from-purple-600 via-sky-600 to-emerald-600 hover:opacity-95 text-white text-xs font-bold rounded-xl shadow-lg transition-all inline-block"
+            className="px-8 py-3.5 bg-white text-slate-950 hover:bg-slate-100 font-semibold text-sm rounded-xl transition-all shadow-sm text-center shrink-0"
           >
-            Start Free Audit →
+            Start Free Audit
           </Link>
         </section>
 
-      </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="border-t border-slate-800/80 py-12 px-6 sm:px-8 max-w-7xl mx-auto text-xs text-slate-500 flex flex-col sm:flex-row justify-between items-center gap-4">
+        <p>© 2026 DataGem Inc. All rights reserved.</p>
+        <div className="flex gap-6">
+          <Link to="/" className="hover:text-slate-400">Home</Link>
+          <Link to="/pricing" className="hover:text-slate-400">Pricing</Link>
+          <Link to="/audit/amazon-fba-fee-leakage" className="hover:text-slate-400">FBA Audit</Link>
+        </div>
+      </footer>
     </div>
   );
 }
