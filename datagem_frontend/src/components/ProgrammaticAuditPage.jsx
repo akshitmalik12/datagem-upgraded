@@ -12,7 +12,8 @@ import {
   FileText,
   DollarSign,
   TrendingUp,
-  Zap
+  Zap,
+  ChevronRight
 } from 'lucide-react';
 import SEO from './SEO';
 import DataGemLogo from './DataGemLogo';
@@ -133,7 +134,16 @@ export default function ProgrammaticAuditPage() {
       </nav>
 
       {/* Hero Section */}
-      <main className="max-w-6xl mx-auto px-6 pt-16 pb-16 relative">
+      <main className="max-w-6xl mx-auto px-6 pt-12 pb-16 relative">
+        {/* Breadcrumb Navigation */}
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 font-normal mb-6">
+          <Link to="/" className="hover:text-slate-300 transition-colors">Home</Link>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
+          <span className="text-slate-400">Tools</span>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
+          <span className="text-slate-200">{pageData.heroBadge}</span>
+        </nav>
+
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-medium mb-4">
           <Sparkles className="w-3.5 h-3.5" />
           <span>{pageData.heroBadge}</span>

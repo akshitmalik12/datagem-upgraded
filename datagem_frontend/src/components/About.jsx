@@ -8,7 +8,8 @@ import {
   CheckCircle2, 
   ArrowRight,
   ShieldCheck,
-  Cpu
+  Cpu,
+  ChevronRight
 } from 'lucide-react';
 import SEO from './SEO';
 import DataGemLogo from './DataGemLogo';
@@ -46,10 +47,39 @@ export default function About() {
         keywords="DataGem architecture, in-memory DuckDB, zero-token OLAP, marketplace clawback algorithms, ecommerce profit reconciliation"
         schema={{
           "@context": "https://schema.org",
-          "@type": "AboutPage",
-          "name": "About DataGem Architecture & Technology",
-          "url": "https://www.datagem.app/about",
-          "description": "Technical architecture overview of the DataGem zero-token in-memory OLAP reconciliation engine."
+          "@graph": [
+            {
+              "@type": "AboutPage",
+              "@id": "https://www.datagem.app/about#webpage",
+              "name": "About DataGem Architecture & Technology",
+              "url": "https://www.datagem.app/about",
+              "description": "Technical architecture overview of the DataGem zero-token in-memory OLAP reconciliation engine."
+            },
+            {
+              "@type": "Corporation",
+              "@id": "https://www.datagem.app/#corporation",
+              "name": "DataGem Technologies Inc.",
+              "url": "https://www.datagem.app/",
+              "logo": "https://www.datagem.app/og-image.png"
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Home",
+                  "item": "https://www.datagem.app/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Architecture",
+                  "item": "https://www.datagem.app/about"
+                }
+              ]
+            }
+          ]
         }}
       />
 
@@ -79,8 +109,15 @@ export default function About() {
       </header>
 
       {/* Main Content Container */}
-      <main className="max-w-5xl mx-auto px-6 sm:px-8 py-20 sm:py-28 space-y-20">
+      <main className="max-w-5xl mx-auto px-6 sm:px-8 py-16 sm:py-24 space-y-16">
         
+        {/* Breadcrumb Navigation */}
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 font-normal">
+          <Link to="/" className="hover:text-slate-300 transition-colors">Home</Link>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
+          <span className="text-slate-300">Architecture</span>
+        </nav>
+
         {/* Header Section */}
         <section className="space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-slate-800 bg-slate-900/60 text-slate-300 text-xs font-medium">

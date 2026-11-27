@@ -54,6 +54,7 @@ import ProfitSimulatorCockpit from './ProfitSimulatorCockpit';
 import DeadInventoryModal from './DeadInventoryModal';
 import { LogOut, User as UserIcon, Settings, Sparkles, Share2 } from 'lucide-react';
 import DataGemLogo from './DataGemLogo';
+import SEO from './SEO';
 
 // Global memory cache to persist chat state across page navigations
 let chatMemoryCache = null;
@@ -1141,6 +1142,12 @@ export default function Chat() {
 
   return (
     <>
+    <SEO
+      title="Workspace Command Center | DataGem"
+      description="Autonomous data operations room, DuckDB in-memory OLAP analytics, marketplace reconciliation, and natural language business intelligence."
+      path="/chat"
+      robots="noindex, nofollow"
+    />
     <AnimatePresence>
       <CommandPalette 
         isOpen={isPaletteOpen} 

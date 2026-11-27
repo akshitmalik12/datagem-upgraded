@@ -79,12 +79,56 @@ export default function Landing() {
         keywords="Amazon FBA audit, Flipkart settlement reconciliation, marketplace fee leakage, price elasticity, DuckDB OLAP, ecommerce profit recovery"
         schema={{
           "@context": "https://schema.org",
-          "@type": "WebApplication",
-          "name": "DataGem Decision Platform",
-          "url": "https://www.datagem.app/",
-          "applicationCategory": "BusinessApplication",
-          "operatingSystem": "All modern web browsers",
-          "description": "Automated settlement audit, fee leakage recovery, and contribution margin intelligence for high-volume merchants."
+          "@graph": [
+            {
+              "@type": "Organization",
+              "@id": "https://www.datagem.app/#organization",
+              "name": "DataGem",
+              "legalName": "DataGem Technologies Inc.",
+              "url": "https://www.datagem.app/",
+              "logo": "https://www.datagem.app/og-image.png",
+              "sameAs": [
+                "https://twitter.com/datagem_app",
+                "https://github.com/akshitmalik12/datagem-upgraded"
+              ],
+              "contactPoint": {
+                "@type": "ContactPoint",
+                "contactType": "Customer Support",
+                "email": "support@datagem.app"
+              }
+            },
+            {
+              "@type": "LocalBusiness",
+              "@id": "https://www.datagem.app/#localbusiness",
+              "name": "DataGem Headquarters",
+              "description": "Provider of automated e-commerce reconciliation, Amazon & Flipkart dispute generation, and in-memory DuckDB analytics.",
+              "url": "https://www.datagem.app/",
+              "priceRange": "$0 - $299",
+              "telephone": "+1-800-555-DATA",
+              "address": {
+                "@type": "PostalAddress",
+                "addressCountry": "US"
+              }
+            },
+            {
+              "@type": "WebSite",
+              "@id": "https://www.datagem.app/#website",
+              "url": "https://www.datagem.app/",
+              "name": "DataGem Decision Platform",
+              "publisher": {
+                "@id": "https://www.datagem.app/#organization"
+              }
+            },
+            {
+              "@type": "WebApplication",
+              "@id": "https://www.datagem.app/#webapp",
+              "name": "DataGem Decision Platform",
+              "url": "https://www.datagem.app/",
+              "applicationCategory": "BusinessApplication",
+              "operatingSystem": "All modern web browsers",
+              "description": "Automated settlement audit, fee leakage recovery, and contribution margin intelligence for high-volume merchants."
+            }
+          ]
         }}
       />
 

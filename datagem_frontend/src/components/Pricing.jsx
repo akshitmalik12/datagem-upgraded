@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Check, ArrowRight, ShieldCheck, ChevronRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import CheckoutModal from './CheckoutModal';
 import SEO from './SEO';
@@ -107,10 +107,32 @@ export default function Pricing() {
         keywords="DataGem pricing, ecommerce audit pricing, Amazon reimbursement tool price, DuckDB OLAP plans"
         schema={{
           "@context": "https://schema.org",
-          "@type": "PricingPage",
-          "name": "DataGem Pricing & ROI Value Ladder",
-          "url": "https://www.datagem.app/pricing",
-          "description": "Flexible plans starting at $0 for individual founders up to Enterprise Scale."
+          "@graph": [
+            {
+              "@type": "PricingPage",
+              "@id": "https://www.datagem.app/pricing#webpage",
+              "name": "DataGem Pricing & ROI Value Ladder",
+              "url": "https://www.datagem.app/pricing",
+              "description": "Flexible plans starting at $0 for individual founders up to Enterprise Scale."
+            },
+            {
+              "@type": "BreadcrumbList",
+              "itemListElement": [
+                {
+                  "@type": "ListItem",
+                  "position": 1,
+                  "name": "Home",
+                  "item": "https://www.datagem.app/"
+                },
+                {
+                  "@type": "ListItem",
+                  "position": 2,
+                  "name": "Pricing",
+                  "item": "https://www.datagem.app/pricing"
+                }
+              ]
+            }
+          ]
         }}
       />
 
@@ -140,8 +162,15 @@ export default function Pricing() {
       </header>
 
       {/* Main Container */}
-      <main className="max-w-7xl mx-auto px-6 sm:px-8 py-20 sm:py-28 space-y-16">
+      <main className="max-w-7xl mx-auto px-6 sm:px-8 py-16 sm:py-24 space-y-12">
         
+        {/* Breadcrumb Navigation */}
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 font-normal">
+          <Link to="/" className="hover:text-slate-300 transition-colors">Home</Link>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
+          <span className="text-slate-300">Pricing</span>
+        </nav>
+
         {/* Header & Plan Toggles */}
         <section className="space-y-6 max-w-3xl">
           <div className="text-xs font-semibold uppercase tracking-wider text-emerald-400">
