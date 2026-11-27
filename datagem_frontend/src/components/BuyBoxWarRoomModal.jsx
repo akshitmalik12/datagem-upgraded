@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ShieldAlert, TrendingDown, TrendingUp, Zap, Target, DollarSign, ArrowRight } from 'lucide-react';
-import { API_BASE_URL } from '../services/api';
+import api from '../services/api';
 
 export default function BuyBoxWarRoomModal({ isOpen, onClose }) {
   const [sku, setSku] = useState('FAST-CHARGER-65W');
@@ -28,27 +28,16 @@ export default function BuyBoxWarRoomModal({ isOpen, onClose }) {
   const runSimulation = async () => {
     setLoading(true);
     try {
-      const token = localStorage.getItem('token');
-      const res = await fetch(`${API_BASE_URL}/profit-engine/buy-box-war-room`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          sku: sku,
-          my_price: Number(myPrice),
-          competitor_price: Number(competitorPrice),
-          cogs: 950.0,
-          fba_fee: 380.0,
-          monthly_category_demand: 1200,
-          competitor_inventory_estimate: Number(competitorStock)
-        })
+      const res = await api.post('/profit-engine/buy-box-war-room', {
+        sku: sku,
+        my_price: Number(myPrice),
+        competitor_price: Number(competitorPrice),
+        cogs: 950.0,
+        fba_fee: 380.0,
+        monthly_category_demand: 1200,
+        competitor_inventory_estimate: Number(competitorStock)
       });
-      if (res.ok) {
-        const data = await res.json();
-        setResult(data);
-      }
+      setResult(res.data);
     } catch (e) {
       console.error('War room simulation error:', e);
     } finally {

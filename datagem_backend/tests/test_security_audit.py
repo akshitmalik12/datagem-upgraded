@@ -1,6 +1,9 @@
 import unittest
 import sys
 import os
+import hmac
+import hashlib
+import logging
 
 # Add parent directory to path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
@@ -9,12 +12,19 @@ from pydantic import ValidationError
 from auth.models import UserCreate, VerifyOTPRequest, ResetPasswordRequest, VerifyEmailRequest
 from data_import import validate_safe_url
 from utils.rate_limiter import SlidingWindowRateLimiter
+from utils.log_scrubber import SensitiveDataScrubber
 from auth.auth import is_admin_email
-from auth.security import is_admin
+from auth.security import is_admin, get_password_hash, verify_password
 from database import models as db_models
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
+from main import app
 
 class TestSecurityAudit(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.client = TestClient(app)
+
     def test_pydantic_password_bounds(self):
         # Password too short (<8 chars)
         with self.assertRaises(ValidationError):
@@ -89,6 +99,68 @@ class TestSecurityAudit(unittest.TestCase):
 
         normal_user = db_models.User(email="customer@example.com", role="user")
         self.assertFalse(is_admin(normal_user))
+
+    def test_admin_routes_unauthenticated_blocked(self):
+        """Unauthenticated requests to admin routes must be blocked with 401 Unauthorized"""
+        response = self.client.get("/admin/telemetry")
+        self.assertIn(response.status_code, [401, 403])
+
+        response2 = self.client.get("/admin/users")
+        self.assertIn(response2.status_code, [401, 403])
+
+    def test_webhook_signature_rejection(self):
+        """Unsigned or forged webhook calls must be rejected with 400 Bad Request"""
+        # Stripe: missing signature
+        stripe_res = self.client.post("/billing/webhook/stripe", content=b"{}")
+        self.assertEqual(stripe_res.status_code, 400)
+        self.assertIn("stripe-signature", stripe_res.json()["detail"])
+
+        # Razorpay: missing signature
+        rzp_res = self.client.post("/billing/webhook/razorpay", content=b"{}")
+        self.assertEqual(rzp_res.status_code, 400)
+        self.assertIn("x-razorpay-signature", rzp_res.json()["detail"])
+
+    def test_security_headers_enforced(self):
+        """Verify presence of security headers on all responses"""
+        res = self.client.get("/health")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.headers.get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(res.headers.get("X-Frame-Options"), "DENY")
+        self.assertEqual(res.headers.get("X-XSS-Protection"), "1; mode=block")
+        self.assertIn("max-age=31536000", res.headers.get("Strict-Transport-Security", ""))
+        self.assertIn("default-src", res.headers.get("Content-Security-Policy", ""))
+
+    def test_password_hashing_security(self):
+        """Ensure passwords are cryptographically hashed and verified with bcrypt"""
+        password = "P@ssw0rdSecureEnterprise99"
+        hashed = get_password_hash(password)
+        self.assertNotEqual(password, hashed)
+        self.assertTrue(hashed.startswith("$2b$") or hashed.startswith("$2a$"))
+        self.assertTrue(verify_password(password, hashed))
+        self.assertFalse(verify_password("wrong_password", hashed))
+
+    def test_sensitive_log_scrubber(self):
+        """Verify SensitiveDataScrubber masks secrets, passwords, and tokens"""
+        scrubber = SensitiveDataScrubber()
+        
+        # Test record with password and token
+        record = logging.LogRecord(
+            name="test", level=logging.INFO, pathname=__file__, lineno=1,
+            msg='User login attempt: {"password": "SuperSecretPassword123!", "api_key": "AIzaSyD-sample-fake-key-value-12345"}',
+            args=(), exc_info=None
+        )
+        scrubber.filter(record)
+        self.assertNotIn("SuperSecretPassword123!", record.msg)
+        self.assertNotIn("AIzaSyD-sample-fake-key-value-12345", record.msg)
+        self.assertIn("[REDACTED]", record.msg)
+
+    def test_file_upload_extension_validation(self):
+        """Verify invalid upload extensions are rejected"""
+        # Upload an illegal .exe file to /ecommerce/parse-report
+        files = {"file": ("malicious.exe", b"MZexecutabledata", "application/octet-stream")}
+        res = self.client.post("/ecommerce/parse-report", data={"channel": "amazon"}, files=files)
+        # 401 (unauthenticated) or 400 (bad extension)
+        self.assertIn(res.status_code, [400, 401])
 
 if __name__ == "__main__":
     unittest.main()

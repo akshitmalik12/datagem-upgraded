@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ShieldCheck, Copy, Download, Check, AlertTriangle, FileText, Lock } from 'lucide-react';
-import { API_BASE_URL } from '../services/api';
+import api from '../services/api';
 
 export default function DisputePacketModal({ isOpen, onClose, onOpenUpgrade, claimData }) {
   const [copied, setCopied] = useState(false);
@@ -27,24 +27,15 @@ export default function DisputePacketModal({ isOpen, onClose, onOpenUpgrade, cla
     setLoading(true);
     setError(null);
     try {
-      const token = localStorage.getItem('token');
-      const res = await fetch(`${API_BASE_URL}/profit-engine/generate-dispute-packet`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          claim_id: claimData?.claim_id || 'CLM-AMZ-2026-981',
-          marketplace: claimData?.marketplace || 'Amazon Seller Central (FBA)',
-          sku: claimData?.sku || 'ELEC-W-EARBUDS',
-          asin: claimData?.asin || 'B09XSAMPLE'
-        })
+      const res = await api.post('/profit-engine/generate-dispute-packet', {
+        claim_id: claimData?.claim_id || 'CLM-AMZ-2026-981',
+        marketplace: claimData?.marketplace || 'Amazon Seller Central (FBA)',
+        sku: claimData?.sku || 'ELEC-W-EARBUDS',
+        asin: claimData?.asin || 'B09XSAMPLE'
       });
-      const data = await res.json();
-      setPacketResult(data);
+      setPacketResult(res.data);
     } catch (e) {
-      setError(e.message);
+      setError(e.response?.data?.detail || e.message);
     } finally {
       setLoading(false);
     }

@@ -23,9 +23,14 @@ from routers import profit_engine
 from routers import voice
 import data_import
 from utils.rate_limiter import enforce_rate_limit
+from utils.log_scrubber import SensitiveDataScrubber
 
-# Setup logging
+# Setup logging with automatic sensitive data scrubber
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+root_logger = logging.getLogger()
+scrubber = SensitiveDataScrubber()
+for handler in root_logger.handlers:
+    handler.addFilter(scrubber)
 logger = logging.getLogger(__name__)
 
 @asynccontextmanager
@@ -93,11 +98,16 @@ async def lifespan(app: FastAPI):
         logger.error(f"Non-fatal database connection warning during startup: {e}. Running in resilient mode.")
     yield
 
+is_production = os.getenv("ENVIRONMENT") == "production" or bool(os.getenv("RAILWAY_ENVIRONMENT"))
+
 app = FastAPI(
     title="DataGem AI Analyst Backend",
     description="Enterprise API for DataGem: AI-driven data intelligence, secure zero-trust sandboxing, and automated metric monitors.",
     version="2.0.0",
     debug=False,
+    docs_url=None if is_production else "/docs",
+    redoc_url=None if is_production else "/redoc",
+    openapi_url=None if is_production else "/openapi.json",
     lifespan=lifespan
 )
 
@@ -120,6 +130,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains; preload"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        response.headers["Content-Security-Policy"] = "default-src 'self' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' data: https: blob:; connect-src 'self' https: wss:; frame-ancestors 'none';"
         return response
 
 app.add_middleware(SecurityHeadersMiddleware)

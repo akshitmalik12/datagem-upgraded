@@ -19,6 +19,8 @@ class TranscribeResponse(BaseModel):
 
 MAX_AUDIO_BYTES = 25 * 1024 * 1024  # 25 MB limit
 
+ALLOWED_AUDIO_EXTENSIONS = {'.webm', '.mp3', '.wav', '.m4a', '.ogg'}
+
 @router.post("/transcribe", response_model=TranscribeResponse)
 async def transcribe_audio(
     audio: UploadFile = File(...),
@@ -27,8 +29,15 @@ async def transcribe_audio(
 ):
     """
     Transcribes audio file using Groq Whisper with secure temporary file handling,
-    strict size limits, and user authentication.
+    strict size limits, audio format whitelisting, and user authentication.
     """
+    filename = (audio.filename or "").lower()
+    ext = os.path.splitext(filename)[1]
+    if ext and ext not in ALLOWED_AUDIO_EXTENSIONS:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Unsupported audio format '{ext}'. Allowed formats: {', '.join(sorted(ALLOWED_AUDIO_EXTENSIONS))}"
+        )
     temp_path = None
     try:
         audio_bytes = await audio.read()

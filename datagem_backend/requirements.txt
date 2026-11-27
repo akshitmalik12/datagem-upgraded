@@ -8,7 +8,7 @@ sqlalchemy==2.0.35
 passlib==1.7.4
 bcrypt==4.2.0
 pyjwt==2.9.0
-python-multipart==0.0.12
+python-multipart>=0.0.18
 google-generativeai==0.8.1
 psycopg2-binary
 python-jose[cryptography]
@@ -16,7 +16,7 @@ python-dotenv
 pillow
 email-validator
 numpy
-requests==2.32.3
+requests>=2.32.3
 beautifulsoup4==4.12.3
 lxml==5.3.0
 html5lib==1.1
@@ -28,7 +28,7 @@ boto3
 duckdb
 psutil==5.9.8
 razorpay
-jinja2>=3.1.2
+jinja2>=3.1.5
 pytest>=8.0.0
 httpx>=0.27.0
 litellm>=1.110.0

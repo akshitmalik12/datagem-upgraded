@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { API_BASE_URL } from '../services/api';
+import api from '../services/api';
 
 export default function WatchdogModal({ isOpen, onClose, onOpenCheckout }) {
   const [scheduleDays, setScheduleDays] = useState(['Monday', 'Thursday']);
@@ -25,20 +25,14 @@ export default function WatchdogModal({ isOpen, onClose, onOpenCheckout }) {
 
   const fetchSettings = async () => {
     try {
-      const token = localStorage.getItem('token');
-      if (!token) return;
-      const res = await fetch(`${API_BASE_URL}/watchdog/settings`, {
-        headers: { Authorization: `Bearer ${token}` }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setIsPaid(data.is_paid);
-        if (data.settings) {
-          setScheduleDays(data.settings.schedule_days || ['Monday', 'Thursday']);
-          setScheduleTime(data.settings.schedule_time || '08:00');
-          setTimezone(data.settings.timezone || 'Asia/Kolkata');
-          setTargetEmail(data.settings.target_email || '');
-        }
+      const res = await api.get('/watchdog/settings');
+      const data = res.data;
+      setIsPaid(data.is_paid);
+      if (data.settings) {
+        setScheduleDays(data.settings.schedule_days || ['Monday', 'Thursday']);
+        setScheduleTime(data.settings.schedule_time || '08:00');
+        setTimezone(data.settings.timezone || 'Asia/Kolkata');
+        setTargetEmail(data.settings.target_email || '');
       }
     } catch (e) {
       console.error('Error fetching watchdog settings:', e);
@@ -49,29 +43,16 @@ export default function WatchdogModal({ isOpen, onClose, onOpenCheckout }) {
     setSavingSettings(true);
     setStatusMessage(null);
     try {
-      const token = localStorage.getItem('token');
-      const res = await fetch(`${API_BASE_URL}/watchdog/settings`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          schedule_days: scheduleDays,
-          schedule_time: scheduleTime,
-          timezone: timezone,
-          target_email: targetEmail,
-          active: true
-        })
+      await api.post('/watchdog/settings', {
+        schedule_days: scheduleDays,
+        schedule_time: scheduleTime,
+        timezone: timezone,
+        target_email: targetEmail,
+        active: true
       });
-      const data = await res.json();
-      if (res.ok) {
-        setStatusMessage(`✓ Schedule saved: ${scheduleDays.join(' & ')} at ${scheduleTime} (${timezone})`);
-      } else {
-        setStatusMessage(`❌ ${data.detail || 'Failed to update schedule'}`);
-      }
+      setStatusMessage(`✓ Schedule saved: ${scheduleDays.join(' & ')} at ${scheduleTime} (${timezone})`);
     } catch (e) {
-      setStatusMessage(`❌ Error: ${e.message}`);
+      setStatusMessage(`❌ ${e.response?.data?.detail || e.message || 'Failed to update schedule'}`);
     } finally {
       setSavingSettings(false);
     }
@@ -81,28 +62,15 @@ export default function WatchdogModal({ isOpen, onClose, onOpenCheckout }) {
     setLoading(true);
     setStatusMessage('Compiling executive brief and dispatching via Resend API...');
     try {
-      const token = localStorage.getItem('token');
-      const res = await fetch(`${API_BASE_URL}/watchdog/send-alert-test`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          metric: 'fee_leakage',
-          value: 24.8,
-          threshold: 18.0,
-          target_email: targetEmail || 'aakshitmalik@gmail.com'
-        })
+      const res = await api.post('/watchdog/send-alert-test', {
+        metric: 'fee_leakage',
+        value: 24.8,
+        threshold: 18.0,
+        target_email: targetEmail || 'aakshitmalik@gmail.com'
       });
-      const data = await res.json();
-      if (res.ok) {
-        setStatusMessage(`✓ Executive Briefing successfully dispatched to ${data.recipient}! Check your inbox.`);
-      } else {
-        setStatusMessage(`❌ ${data.detail || 'Failed to dispatch test alert'}`);
-      }
+      setStatusMessage(`✓ Executive Briefing successfully dispatched to ${res.data.recipient}! Check your inbox.`);
     } catch (e) {
-      setStatusMessage(`❌ Compilation error: ${e.message}`);
+      setStatusMessage(`❌ Error: ${e.response?.data?.detail || e.message}`);
     } finally {
       setLoading(false);
     }
