@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import GhostFibers from './GhostFibers';
 import DataGemLogo from './DataGemLogo';
+import SEO from './SEO';
 import { 
   Sparkles, 
   ArrowRight, 
@@ -95,6 +96,21 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-[#05070A] text-slate-100 font-sans tracking-tight selection:bg-emerald-500 selection:text-black relative overflow-hidden">
+      <SEO
+        title="DataGem | Autonomous E-Commerce Reconciliation & OLAP Decision Engine"
+        description="Reconcile Amazon and Flipkart seller settlements, stop FBA fee bleed, simulate price elasticity, and dispute overcharges in <50ms with zero-token DuckDB OLAP."
+        path="/"
+        keywords="Amazon FBA audit, Flipkart settlement reconciliation, marketplace fee leakage, price elasticity simulator, DuckDB OLAP, e-commerce profit recovery"
+        schema={{
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          "name": "DataGem Autonomous Decision Engine",
+          "url": "https://www.datagem.app/",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "All modern web browsers",
+          "description": "Enterprise autonomous reconciliation and zero-token DuckDB analytics for Amazon and Flipkart sellers."
+        }}
+      />
       
       {/* GhostFibers WebGL Interactive Background (Sky Blue + Emerald) */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden opacity-75">

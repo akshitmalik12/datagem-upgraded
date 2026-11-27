@@ -15,6 +15,7 @@ import {
   Zap
 } from 'lucide-react';
 import SEO from './SEO';
+import DataGemLogo from './DataGemLogo';
 
 const PAGES_DATA = {
   'amazon-fba-fee-leakage': {
@@ -98,10 +99,41 @@ export default function ProgrammaticAuditPage() {
         title={pageData.title}
         description={pageData.description}
         path={`/audit/${slug}`}
+        keywords={`${pageData.heroBadge}, marketplace audit, reconciliation, duckdb, ecommerce profit recovery`}
+        schema={{
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": pageData.heroBadge,
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web browser",
+          "description": pageData.description,
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          }
+        }}
       />
 
+      {/* Top Navbar */}
+      <nav className="border-b border-slate-800/80 bg-[#090D14]/80 backdrop-blur-xl px-6 py-4">
+        <div className="max-w-6xl mx-auto flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-2.5 text-xs font-mono text-slate-300 hover:text-white transition-colors">
+            <DataGemLogo size="sm" showWordmark={true} />
+            <span className="hidden sm:inline text-slate-500">|</span>
+            <span className="hidden sm:inline text-slate-400 font-mono text-[11px]">{pageData.heroBadge}</span>
+          </Link>
+          <div className="flex items-center gap-4 text-xs font-mono">
+            <Link to="/" className="text-slate-400 hover:text-sky-300">Home</Link>
+            <Link to="/pricing" className="text-slate-400 hover:text-sky-300">Pricing</Link>
+            <Link to="/about" className="text-slate-400 hover:text-sky-300">Architecture</Link>
+            <Link to="/signup" className="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20 font-bold">Start Free</Link>
+          </div>
+        </div>
+      </nav>
+
       {/* Hero Section */}
-      <div className="max-w-6xl mx-auto px-6 pt-20 pb-16 relative">
+      <main className="max-w-6xl mx-auto px-6 pt-16 pb-16 relative">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-medium mb-4">
           <Sparkles className="w-3.5 h-3.5" />
           <span>{pageData.heroBadge}</span>
@@ -116,21 +148,21 @@ export default function ProgrammaticAuditPage() {
         </p>
 
         {/* Stats Grid */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10 max-w-4xl">
+        <section className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-10 max-w-4xl" aria-label="Key Performance Indicators">
           {pageData.stats.map((stat, idx) => (
             <div key={idx} className="p-4 rounded-2xl bg-[#090D14] border border-slate-800">
               <span className="text-[11px] font-mono text-slate-500 uppercase">{stat.label}</span>
               <div className="text-xl font-extrabold font-mono text-emerald-400 mt-1">{stat.value}</div>
             </div>
           ))}
-        </div>
+        </section>
 
         {/* Live Forensic Sample Showcase */}
-        <div className="mt-12 p-6 sm:p-8 rounded-3xl bg-[#090D14] border border-slate-800 max-w-4xl">
+        <section className="mt-12 p-6 sm:p-8 rounded-3xl bg-[#090D14] border border-slate-800 max-w-4xl" aria-label="Discrepancy Proof">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-4 border-b border-slate-800 gap-2">
             <div>
               <span className="text-xs font-mono text-slate-500 uppercase">Live Forensic Reconciliation Proof</span>
-              <h3 className="text-lg font-bold text-white font-mono mt-0.5">{pageData.sampleDiscrepancy.sku}</h3>
+              <h2 className="text-lg font-bold text-white font-mono mt-0.5">{pageData.sampleDiscrepancy.sku}</h2>
             </div>
             <span className="px-2.5 py-1 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-mono font-bold">
               Detected Leakage: {pageData.sampleDiscrepancy.totalClaim}
@@ -159,29 +191,32 @@ export default function ProgrammaticAuditPage() {
             </div>
 
             <Link
-              to="/chat?preset=ecom&simulate=price"
+              to="/signup"
               className="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:opacity-95 text-black font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all font-sans"
             >
               <Zap className="w-4 h-4" />
               <span>{pageData.actionPrompt} →</span>
             </Link>
           </div>
-        </div>
+        </section>
 
         {/* Security / FAQ Banner */}
-        <div className="mt-16 text-center max-w-3xl mx-auto space-y-4">
-          <h3 className="text-xl font-bold text-white font-sans">Zero-Retention Security by Design</h3>
+        <section className="mt-16 text-center max-w-3xl mx-auto space-y-4" aria-label="Security Overview">
+          <h2 className="text-xl font-bold text-white font-sans">Zero-Retention Security by Design</h2>
           <p className="text-xs text-slate-400 font-sans leading-relaxed">
             DataGem processes settlement reports in an isolated in-memory DuckDB sandbox. Your financial data is computed deterministically in volatile RAM and is never used to train public language models.
           </p>
-          <div className="pt-4">
-            <Link to="/pricing" className="text-xs text-sky-400 hover:underline font-mono">
-              View transparent commercial pricing &amp; volume tiers →
+          <div className="pt-4 flex items-center justify-center gap-6 text-xs font-mono">
+            <Link to="/pricing" className="text-sky-400 hover:underline">
+              View transparent pricing &amp; volume tiers →
+            </Link>
+            <Link to="/about" className="text-emerald-400 hover:underline">
+              How DuckDB prevents token waste →
             </Link>
           </div>
-        </div>
+        </section>
 
-      </div>
+      </main>
     </div>
   );
 }

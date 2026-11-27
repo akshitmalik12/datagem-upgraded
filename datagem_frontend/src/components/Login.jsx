@@ -6,6 +6,7 @@ import { Terminal, Lock, Sparkles, ArrowRight, ShieldCheck, Database, Activity }
 import TechText from './TechText';
 import Lightfall from './Lightfall';
 import DataGemLogo from './DataGemLogo';
+import SEO from './SEO';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -36,6 +37,11 @@ export default function Login() {
 
   return (
     <div className="min-h-screen bg-[#05070A] text-slate-100 font-sans tracking-tight flex items-center justify-center p-6 relative overflow-hidden selection:bg-sky-500 selection:text-black">
+      <SEO
+        title="Sign In | DataGem Autonomous Decision Engine"
+        description="Sign in to your DataGem workspace to access automated e-commerce reconciliation, DuckDB analytics, and Monday morning watchdog alerts."
+        path="/login"
+      />
       
       {/* Dynamic WebGL Lightfall Background with Deep Cyan-Blue & Emerald Streaks */}
       <div className="fixed inset-0 pointer-events-auto z-0 opacity-80">
@@ -144,9 +150,9 @@ export default function Login() {
           transition={{ duration: 1.2, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
           className="p-8 rounded-3xl bg-[#090D14]/90 border border-sky-500/30 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] relative overflow-hidden font-sans"
         >
-          <div className="flex items-center gap-2 mb-6">
+          <div className="flex items-center gap-2.5 mb-6">
             <DataGemLogo size="sm" glow={true} />
-            <span className="font-bold text-lg tracking-tight font-sans">Sign In to DataGem</span>
+            <h1 className="font-bold text-lg tracking-tight font-sans text-white">Sign In to DataGem</h1>
           </div>
 
           {error && (

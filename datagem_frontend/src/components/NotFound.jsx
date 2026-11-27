@@ -1,6 +1,7 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import SEO from './SEO';
 
 export default function NotFound() {
   const navigate = useNavigate();
@@ -19,6 +20,12 @@ export default function NotFound() {
       position: 'relative',
       overflow: 'hidden'
     }}>
+      <SEO
+        title="404 Page Not Found | DataGem"
+        description="The requested page could not be found. Return to the DataGem home page or analytical studio."
+        robots="noindex, follow"
+      />
+
       {/* Background glow effects */}
       <div style={{
         position: 'absolute',
@@ -78,26 +85,25 @@ export default function NotFound() {
           The page or analytical view you are looking for does not exist or has been relocated in DataGem 2.0.
         </p>
 
-        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
-          <button
-            onClick={() => navigate('/chat')}
+        <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Link
+            to="/"
             style={{
               padding: '0.75rem 1.5rem',
               backgroundColor: '#10b981',
               color: '#041c14',
               fontWeight: '600',
               borderRadius: '8px',
-              border: 'none',
-              cursor: 'pointer',
-              display: 'flex',
+              textDecoration: 'none',
+              display: 'inline-flex',
               alignItems: 'center',
               gap: '0.5rem',
               transition: 'all 0.2s ease',
               boxShadow: '0 4px 14px 0 rgba(16, 185, 129, 0.39)'
             }}
           >
-            Go to Analytical Chat →
-          </button>
+            ← Return to Homepage
+          </Link>
           <button
             onClick={() => navigate(-1)}
             style={{
@@ -111,7 +117,7 @@ export default function NotFound() {
               transition: 'all 0.2s ease'
             }}
           >
-            ← Back
+            Back
           </button>
         </div>
       </motion.div>

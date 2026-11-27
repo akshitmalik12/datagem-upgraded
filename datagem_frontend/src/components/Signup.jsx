@@ -6,6 +6,7 @@ import { Terminal, ShieldCheck, Activity, Sparkles, CheckCircle2 } from 'lucide-
 import TechText from './TechText';
 import Lightfall from './Lightfall';
 import DataGemLogo from './DataGemLogo';
+import SEO from './SEO';
 
 export default function Signup() {
   const [fullName, setFullName] = useState('');
@@ -44,6 +45,11 @@ export default function Signup() {
 
   return (
     <div className="min-h-screen bg-[#05070A] text-slate-100 font-sans tracking-tight flex items-center justify-center p-6 relative overflow-hidden selection:bg-emerald-500 selection:text-black">
+      <SEO
+        title="Create Your Free Workspace | DataGem"
+        description="Sign up for DataGem to start auditing marketplace overcharges, recovering lost profits, and automating business reporting."
+        path="/signup"
+      />
       
       {/* Dynamic WebGL Lightfall Background with Deep Cyan-Blue & Emerald */}
       <div className="fixed inset-0 pointer-events-auto z-0 opacity-80">
@@ -151,9 +157,9 @@ export default function Signup() {
           transition={{ duration: 1.2, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
           className="p-8 rounded-3xl bg-[#090D14]/90 border border-emerald-500/30 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] relative overflow-hidden font-sans"
         >
-          <div className="flex items-center gap-2 mb-6">
+          <div className="flex items-center gap-2.5 mb-6">
             <DataGemLogo size="sm" glow={true} />
-            <span className="font-bold text-lg tracking-tight font-sans">Join DataGem</span>
+            <h1 className="font-bold text-lg tracking-tight font-sans text-white">Join DataGem</h1>
           </div>
 
           {error && (

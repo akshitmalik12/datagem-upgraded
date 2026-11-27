@@ -2388,7 +2388,9 @@ export default function Chat() {
                   {message.image && (
                     <img
                       src={message.image}
-                      alt="Uploaded"
+                      alt="Uploaded analysis dataset chart or visualization"
+                      loading="lazy"
+                      decoding="async"
                       className="mb-3 rounded-lg max-w-md"
                     />
             )}
@@ -2768,7 +2770,9 @@ export default function Chat() {
                           <div key={idx} className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
                             <img
                               src={imgSrc}
-                              alt={`Visualization ${idx + 1}`}
+                              alt={`DataGem generated analytical visualization ${idx + 1}`}
+                              loading="lazy"
+                              decoding="async"
                               className="w-full h-auto"
                             />
                           </div>

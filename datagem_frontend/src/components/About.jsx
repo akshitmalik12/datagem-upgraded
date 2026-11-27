@@ -11,8 +11,11 @@ import {
   Zap, 
   ArrowRight,
   TrendingUp,
-  Cpu
+  Cpu,
+  Home
 } from 'lucide-react';
+import SEO from './SEO';
+import DataGemLogo from './DataGemLogo';
 
 export default function About() {
   const architectures = [
@@ -44,6 +47,19 @@ export default function About() {
 
   return (
     <div className="min-h-screen bg-[#05070A] text-slate-100 font-sans tracking-tight selection:bg-emerald-500 selection:text-black relative overflow-hidden py-16 px-6">
+      <SEO
+        title="About DataGem | Vectorized DuckDB Architecture & Profit Engine"
+        description="Learn why DataGem is not another AI wrapper. Discover how our zero-token in-memory DuckDB engine and autonomous clawback algorithms recover marketplace profits."
+        path="/about"
+        keywords="DataGem architecture, in-memory DuckDB, zero-token OLAP, marketplace clawback algorithms, ecommerce profit reconciliation"
+        schema={{
+          "@context": "https://schema.org",
+          "@type": "AboutPage",
+          "name": "About DataGem Architecture & Technology",
+          "url": "https://www.datagem.app/about",
+          "description": "Technical architecture overview of the DataGem zero-token in-memory OLAP reconciliation engine."
+        }}
+      />
       
       {/* Tri-Tone Ambient Orbs */}
       <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
@@ -55,19 +71,22 @@ export default function About() {
       <div className="max-w-4xl mx-auto relative z-10">
         
         {/* Navigation */}
-        <div className="flex justify-between items-center mb-16 pb-6 border-b border-slate-800">
-          <Link to="/chat" className="flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-white transition-colors">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>← Back to CRM Chat</span>
+        <nav className="flex justify-between items-center mb-16 pb-6 border-b border-slate-800">
+          <Link to="/" className="flex items-center gap-2.5 text-xs font-mono text-slate-300 hover:text-white transition-colors">
+            <DataGemLogo size="sm" showWordmark={true} />
+            <span className="hidden sm:inline text-slate-500">|</span>
+            <span className="hidden sm:inline text-slate-400">Architecture</span>
           </Link>
           <div className="flex items-center gap-4 text-xs font-mono">
+            <Link to="/" className="text-slate-400 hover:text-sky-300">Home</Link>
             <Link to="/pricing" className="text-slate-400 hover:text-sky-300">Pricing</Link>
-            <Link to="/chat" className="text-slate-400 hover:text-emerald-300">Studio</Link>
+            <Link to="/audit/amazon-fba-fee-leakage" className="hidden sm:inline text-slate-400 hover:text-emerald-300">FBA Audit</Link>
+            <Link to="/login" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:text-white">Sign In</Link>
           </div>
-        </div>
+        </nav>
 
         {/* Title */}
-        <div className="text-center mb-16">
+        <header className="text-center mb-16">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-sky-500/40 bg-sky-500/10 text-sky-300 text-xs font-mono mb-4">
             <Cpu className="w-3.5 h-3.5 text-emerald-400" /> Technology &amp; Competitive Moat
           </div>
@@ -80,12 +99,13 @@ export default function About() {
           <p className="text-sm md:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
             Standard AI wrappers send customer data to cloud APIs and hallucinate simple arithmetic. DataGem combines deterministic in-memory C++ execution with autonomous e-commerce profit recovery.
           </p>
-        </div>
+        </header>
 
         {/* Deep Dive Cards */}
-        <div className="space-y-6 mb-16">
+        <section className="space-y-6 mb-16" aria-label="Core Architectural Pillars">
+          <h2 className="sr-only">DataGem Architectural Pillars</h2>
           {architectures.map((arch, idx) => (
-            <div key={idx} className="p-6 md:p-8 rounded-2xl bg-[#090D14] border border-slate-800 hover:border-slate-700 transition-colors">
+            <article key={idx} className="p-6 md:p-8 rounded-2xl bg-[#090D14] border border-slate-800 hover:border-slate-700 transition-colors">
               <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-[#05070A] rounded-xl border border-slate-800">
@@ -100,14 +120,14 @@ export default function About() {
               <p className="text-xs md:text-sm text-slate-400 leading-relaxed font-sans mt-2">
                 {arch.desc}
               </p>
-            </div>
+            </article>
           ))}
-        </div>
+        </section>
 
         {/* Call to action */}
-        <div className="p-8 rounded-3xl bg-gradient-to-br from-purple-950/40 via-sky-950/30 to-emerald-950/20 border border-slate-800 text-center relative overflow-hidden">
+        <section className="p-8 rounded-3xl bg-gradient-to-br from-purple-950/40 via-sky-950/30 to-emerald-950/20 border border-slate-800 text-center relative overflow-hidden" aria-label="Call to Action">
           <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-purple-500 via-sky-500 to-emerald-400" />
-          <h3 className="text-xl font-bold text-white mb-2">Ready to run an autonomous profit audit?</h3>
+          <h2 className="text-xl font-bold text-white mb-2">Ready to run an autonomous profit audit?</h2>
           <p className="text-xs text-slate-400 max-w-md mx-auto mb-6">Connect your store or drop in a settlement CSV in under 60 seconds.</p>
           <Link
             to="/signup"
@@ -115,7 +135,7 @@ export default function About() {
           >
             Start Free Audit →
           </Link>
-        </div>
+        </section>
 
       </div>
     </div>

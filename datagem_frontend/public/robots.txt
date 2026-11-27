@@ -1,7 +1,50 @@
+# DataGem Production Robots Configuration
 User-agent: *
 Allow: /
-Disallow: /chat
+Allow: /about
+Allow: /pricing
+Allow: /audit/
+Allow: /tools/
+Allow: /login
+Allow: /signup
+Allow: /forgot-password
 Disallow: /admin
 Disallow: /dashboard
+Disallow: /data-health
+Disallow: /chat
+Disallow: /design-lab
+Disallow: /api/
 
-Sitemap: https://datagem.app/sitemap.xml
+# Explicitly welcome leading AI search crawlers and research agents
+User-agent: GPTBot
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+
+User-agent: ChatGPT-User
+Allow: /
+Allow: /llms.txt
+
+User-agent: ClaudeBot
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+
+User-agent: PerplexityBot
+Allow: /
+Allow: /llms.txt
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Amazonbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: cohere-ai
+Allow: /
+
+Sitemap: https://www.datagem.app/sitemap.xml
+llms-txt: https://www.datagem.app/llms.txt

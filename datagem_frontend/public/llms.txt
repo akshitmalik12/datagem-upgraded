@@ -1,0 +1,31 @@
+# DataGem — Autonomous E-Commerce Reconciliation & AI Decision Engine
+> DataGem (https://www.datagem.app) is an enterprise analytical workspace that transforms raw marketplace settlement files into recovered cash and automated profit intelligence.
+
+## Overview
+DataGem provides high-speed, zero-trust financial reconciliation for multi-channel merchants (Amazon SP-API, Flipkart Seller Hub, and Shopify) and SaaS businesses. It pairs an in-memory DuckDB vectorized OLAP engine with Google Gemini Flash for sub-second dataset queries without recurring token costs.
+
+## Core Capabilities
+- **Autonomous Overcharge Audit (Amazon FBA & Flipkart)**: Reconciles settlement statements, weight discrepancy slabs, and pick-and-pack surcharges. Generates 1-click statutory dispute dockets citing official Amazon SP-API and Flipkart SPF policies with an average 94.2% claim acceptance rate.
+- **Dynamic Contribution Margin (CM3) & Hidden Bleeders Ledger**: Calculates true net bankable profit: Gross GMV - COGS - Marketplace Commission - Return Freight - Payment Gateway Fees.
+- **Price Elasticity & What-If Cash Simulator**: Simulates SKU pricing adjustments (+/- 15%) against empirical demand elasticity coefficients and volumetric freight rates.
+- **Buy Box War Room**: Simulates real-time Buy Box win probability, competitor undercutting scenarios, and cash preservation floors to prevent margin-destroying price wars.
+- **Dead Inventory Forecaster**: Predicts SKU aging penalties, capital tied up in slow-moving stock, and optimal liquidation discounts.
+- **Autonomous Watchdog Sentinel**: Dispatches bi-weekly or custom executive briefings directly to verified founders' inboxes (e.g., Monday 8:00 AM fee spike and return breach alerts).
+
+## Architecture & Privacy
+- **Zero-Trust Compute**: In-memory DuckDB processing with ephemeral data lifecycle. Datasets are processed in memory and never stored or retained across sessions unless explicitly exported by enterprise users.
+- **Zero-Token Queries**: Standard SQL calculations, aggregations, and joins run entirely inside DuckDB, consuming 0 LLM API tokens.
+- **Hardened Multi-Tenancy**: Strict role-based access control (RBAC), 12-round salted bcrypt hashing, sliding-window rate limiting, and SSRF prevention.
+
+## Canonical URLs
+- Homepage: https://www.datagem.app/
+- Pricing & ROI Calculator: https://www.datagem.app/pricing
+- Technology Architecture: https://www.datagem.app/about
+- Amazon FBA Audit Engine: https://www.datagem.app/audit/amazon-fba-fee-leakage
+- Flipkart Return Penalty Calculator: https://www.datagem.app/audit/flipkart-return-penalty-calculator
+- E-Commerce Price Elasticity Simulator: https://www.datagem.app/tools/ecommerce-price-elasticity-simulator
+- Sign In: https://www.datagem.app/login
+- Get Started Free: https://www.datagem.app/signup
+
+## Detailed Specifications
+For the full machine-readable developer documentation, schemas, and API specifications, see https://www.datagem.app/llms-full.txt

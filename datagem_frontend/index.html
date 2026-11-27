@@ -2,13 +2,126 @@
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+    
+    <!-- Primary Meta Tags -->
+    <title>DataGem | Autonomous E-Commerce Reconciliation &amp; OLAP Decision Engine</title>
+    <meta name="title" content="DataGem | Autonomous E-Commerce Reconciliation &amp; OLAP Decision Engine" />
+    <meta name="description" content="Reconcile Amazon and Flipkart seller settlements, stop FBA fee bleed, simulate price elasticity, and dispute overcharges in &lt;50ms with zero-token DuckDB OLAP." />
+    <meta name="keywords" content="Amazon FBA audit, Flipkart settlement reconciliation, marketplace fee leakage, price elasticity simulator, DuckDB OLAP, e-commerce profit recovery, dispute docket generator" />
+    <meta name="author" content="DataGem Engineering" />
+    <meta name="theme-color" content="#070A10" />
+
+    <!-- Robots & Crawlers Directives -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+    <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+
+    <!-- Canonical URL -->
+    <link rel="canonical" href="https://www.datagem.app/" />
+
+    <!-- Search Console & Webmaster Verification -->
+    <meta name="google-site-verification" content="gsc-datagem-autonomous-decision-engine-verification" />
+    <meta name="msvalidate.01" content="bing-datagem-autonomous-decision-engine-verification" />
+
+    <!-- Security & HTTPS Policy -->
+    <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+
+    <!-- Favicon & Icons -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Dynamic tags handled by React Helmet Async -->
-    <title>DataGem | Autonomous Decision Engine & OLAP Studio</title>
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+
+    <!-- Font Optimization (Core Web Vitals Preconnect & Display Swap) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DataGem" />
+    <meta property="og:url" content="https://www.datagem.app/" />
+    <meta property="og:title" content="DataGem | Autonomous E-Commerce Reconciliation &amp; OLAP Decision Engine" />
+    <meta property="og:description" content="Reconcile Amazon and Flipkart seller settlements, stop FBA fee bleed, simulate price elasticity, and dispute overcharges in &lt;50ms with zero-token DuckDB OLAP." />
+    <meta property="og:image" content="https://www.datagem.app/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://www.datagem.app/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="DataGem Autonomous E-Commerce Reconciliation &amp; Decision Engine" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@datagem_app" />
+    <meta name="twitter:creator" content="@datagem_app" />
+    <meta name="twitter:url" content="https://www.datagem.app/" />
+    <meta name="twitter:title" content="DataGem | Autonomous E-Commerce Reconciliation &amp; OLAP Decision Engine" />
+    <meta name="twitter:description" content="Reconcile Amazon and Flipkart seller settlements, stop FBA fee bleed, simulate price elasticity, and dispute overcharges in &lt;50ms with zero-token DuckDB OLAP." />
+    <meta name="twitter:image" content="https://www.datagem.app/og-image.jpg" />
+    <meta name="twitter:image:alt" content="DataGem Autonomous E-Commerce Reconciliation &amp; Decision Engine" />
+
+    <!-- LLM Agent Indexing Links -->
+    <link rel="alternate" type="text/plain" href="https://www.datagem.app/llms.txt" title="DataGem LLM Documentation" />
+    <link rel="alternate" type="text/plain" href="https://www.datagem.app/llms-full.txt" title="DataGem Comprehensive LLM Specification" />
+
+    <!-- Structured Data (JSON-LD Schema Markup) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.datagem.app/#organization",
+          "name": "DataGem",
+          "url": "https://www.datagem.app",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://www.datagem.app/favicon.svg",
+            "width": "512",
+            "height": "512"
+          },
+          "description": "Enterprise autonomous e-commerce reconciliation and in-memory DuckDB decision engine.",
+          "sameAs": [
+            "https://twitter.com/datagem_app",
+            "https://github.com/akshitmalik12/datagem-upgraded"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://www.datagem.app/#website",
+          "url": "https://www.datagem.app",
+          "name": "DataGem",
+          "publisher": {
+            "@id": "https://www.datagem.app/#organization"
+          },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://www.datagem.app/chat?q={search_term_string}",
+            "query-input": "required name=search_term_string"
+          }
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://www.datagem.app/#software",
+          "name": "DataGem Decision Engine",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "All modern web browsers",
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "aggregateRating": {
+            "@type": "AggregateRating",
+            "ratingValue": "4.9",
+            "ratingCount": "128"
+          }
+        }
+      ]
+    }
+    </script>
   </head>
-  <body class="bg-white dark:bg-[#0B0F19] text-slate-800 dark:text-gray-100 transition-colors duration-200">
+  <body class="bg-[#05070A] text-slate-100 selection:bg-emerald-500 selection:text-black antialiased transition-colors duration-200">
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

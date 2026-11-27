@@ -4,6 +4,8 @@ import { motion } from 'framer-motion';
 import { Check, Sparkles, Terminal, ArrowRight, ShieldCheck, Zap } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import CheckoutModal from './CheckoutModal';
+import SEO from './SEO';
+import DataGemLogo from './DataGemLogo';
 
 export default function Pricing() {
   const { user } = useAuth();
@@ -103,6 +105,19 @@ export default function Pricing() {
 
   return (
     <div className="min-h-screen bg-[#05070A] text-slate-100 font-sans tracking-tight py-16 px-4 sm:px-6 relative overflow-hidden selection:bg-emerald-500 selection:text-black">
+      <SEO
+        title="DataGem Pricing & Plans | Starter, Pro Growth & Enterprise Tiers"
+        description="Choose the right continuous intelligence plan for your store. Recover Amazon and Flipkart fee overcharges, simulate price elasticity, and automate Monday morning watchdog briefings."
+        path="/pricing"
+        keywords="DataGem pricing, ecommerce audit pricing, Amazon reimbursement tool price, DuckDB OLAP plans"
+        schema={{
+          "@context": "https://schema.org",
+          "@type": "PricingPage",
+          "name": "DataGem Pricing & ROI Value Ladder",
+          "url": "https://www.datagem.app/pricing",
+          "description": "Flexible plans starting at $0 for individual founders up to Enterprise Scale."
+        }}
+      />
       
       {/* Deep Obsidian & Cyan Ambient Glow */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
@@ -120,14 +135,24 @@ export default function Pricing() {
 
       <div className="max-w-7xl mx-auto relative z-10">
         
-        {/* Navigation back */}
-        <div className="flex justify-between items-center mb-12">
-          <Link to="/chat" className="flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-sky-300 transition-colors">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>← Back to CRM Studio</span>
+        {/* Navigation */}
+        <nav className="flex justify-between items-center mb-12 pb-4 border-b border-slate-800/80">
+          <Link to="/" className="flex items-center gap-2.5 text-xs font-mono text-slate-300 hover:text-white transition-colors">
+            <DataGemLogo size="sm" showWordmark={true} />
+            <span className="hidden sm:inline text-slate-500">|</span>
+            <span className="hidden sm:inline text-slate-400">Pricing</span>
           </Link>
-          <span className="text-xs font-mono text-slate-500">Dual-Rail: Razorpay (India) + Stripe (Global)</span>
-        </div>
+          <div className="flex items-center gap-4 text-xs font-mono">
+            <Link to="/" className="text-slate-400 hover:text-sky-300">Home</Link>
+            <Link to="/about" className="text-slate-400 hover:text-sky-300">Architecture</Link>
+            <Link to="/audit/amazon-fba-fee-leakage" className="hidden sm:inline text-slate-400 hover:text-emerald-300">FBA Audit</Link>
+            {user ? (
+              <Link to="/chat" className="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/20">Go to Studio →</Link>
+            ) : (
+              <Link to="/login" className="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 hover:text-white">Sign In</Link>
+            )}
+          </div>
+        </nav>
 
         {/* Pricing Header */}
         <div className="text-center max-w-3xl mx-auto mb-10">
@@ -258,7 +283,7 @@ export default function Pricing() {
 
                 {p.id === 'starter' ? (
                   <Link
-                    to="/chat"
+                    to={user ? "/chat" : "/signup"}
                     className="w-full py-3 rounded-xl font-bold font-sans text-xs flex items-center justify-center gap-2 transition-all shadow-md bg-slate-900 hover:bg-slate-800 border border-slate-700 text-white"
                   >
                     <span>{p.cta}</span>

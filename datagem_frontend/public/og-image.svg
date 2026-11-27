@@ -1,3 +1,115 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#0ea5e9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M6 3h12l4 6-10 12L2 9l4-6z"/>
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Background Gradients -->
+    <radialGradient id="radialGlow" cx="20%" cy="20%" r="65%" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284C7" stop-opacity="0.25"/>
+      <stop offset="50%" stop-color="#10B981" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#06080E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="rightGlow" cx="85%" cy="85%" r="50%" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#06080E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="primaryGrad" x1="100" y1="100" x2="300" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="50%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="textGrad" x1="100" y1="280" x2="800" y2="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#F1F5F9"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="badgeBorder" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0.5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Deep Obsidian Canvas -->
+  <rect width="1200" height="630" fill="#06080E"/>
+  <rect width="1200" height="630" fill="url(#radialGlow)"/>
+  <rect width="1200" height="630" fill="url(#rightGlow)"/>
+
+  <!-- Subtle Blueprint Grid Pattern -->
+  <g opacity="0.12" stroke="#334155" stroke-width="1">
+    <line x1="0" y1="90" x2="1200" y2="90"/>
+    <line x1="0" y1="180" x2="1200" y2="180"/>
+    <line x1="0" y1="270" x2="1200" y2="270"/>
+    <line x1="0" y1="360" x2="1200" y2="360"/>
+    <line x1="0" y1="450" x2="1200" y2="450"/>
+    <line x1="0" y1="540" x2="1200" y2="540"/>
+    <line x1="120" y1="0" x2="120" y2="630"/>
+    <line x1="240" y1="0" x2="240" y2="630"/>
+    <line x1="360" y1="0" x2="360" y2="630"/>
+    <line x1="480" y1="0" x2="480" y2="630"/>
+    <line x1="600" y1="0" x2="600" y2="630"/>
+    <line x1="720" y1="0" x2="720" y2="630"/>
+    <line x1="840" y1="0" x2="840" y2="630"/>
+    <line x1="960" y1="0" x2="960" y2="630"/>
+    <line x1="1080" y1="0" x2="1080" y2="630"/>
+  </g>
+
+  <!-- Top Brand Navigation / Header -->
+  <g transform="translate(100, 75)">
+    <!-- DG Geometric Emblem -->
+    <rect width="52" height="52" rx="14" fill="#0B132B" stroke="#1E293B" stroke-width="2"/>
+    <path d="M26 10L41 18.5V35.5L26 44L11 35.5V18.5L26 10Z" stroke="url(#primaryGrad)" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M26 20V35M18.5 24.5L26 29L33.5 24.5" stroke="#38BDF8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="26" cy="20" r="2.2" fill="#34D399"/>
+
+    <!-- Brand Name -->
+    <text x="70" y="34" fill="#FFFFFF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-weight="800" font-size="28" letter-spacing="1">DataGem</text>
+    <text x="210" y="33" fill="#64748B" font-family="monospace" font-size="16">·</text>
+    <text x="230" y="34" fill="#0284C7" font-family="monospace" font-weight="600" font-size="15" letter-spacing="1.5">ENTERPRISE RECONCILIATION</text>
+  </g>
+
+  <!-- Hero Pill Tag -->
+  <g transform="translate(100, 165)">
+    <rect width="360" height="34" rx="17" fill="#0369A1" fill-opacity="0.15" stroke="url(#badgeBorder)" stroke-width="1.2"/>
+    <circle cx="18" cy="17" r="4.5" fill="#34D399"/>
+    <text x="32" y="22" fill="#38BDF8" font-family="monospace" font-size="13" font-weight="600" letter-spacing="0.5">AUTONOMOUS DECISION ENGINE · DUCKDB</text>
+  </g>
+
+  <!-- Main Headline -->
+  <text x="100" y="260" fill="url(#textGrad)" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-weight="800" font-size="52" letter-spacing="-1.5">
+    Recover Marketplace Overcharges
+  </text>
+  <text x="100" y="325" fill="#38BDF8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-weight="800" font-size="52" letter-spacing="-1.5">
+    In Sub-Second In-Memory Speed.
+  </text>
+
+  <!-- Subtitle Paragraph -->
+  <text x="100" y="390" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-weight="400" font-size="21" letter-spacing="-0.2">
+    Reconcile Amazon SP-API &amp; Flipkart seller settlements with 0 LLM tokens.
+  </text>
+  <text x="100" y="422" fill="#94A3B8" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, sans-serif" font-weight="400" font-size="21" letter-spacing="-0.2">
+    Simulate price elasticity, predict dead inventory, and auto-generate dispute dockets.
+  </text>
+
+  <!-- Feature Metric Badges -->
+  <g transform="translate(100, 480)">
+    <!-- Badge 1 -->
+    <rect x="0" y="0" width="220" height="54" rx="12" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
+    <text x="20" y="24" fill="#64748B" font-family="monospace" font-size="11">RECONCILIATION SPEED</text>
+    <text x="20" y="44" fill="#34D399" font-family="-apple-system, sans-serif" font-weight="700" font-size="18">&lt; 50ms (In-Memory)</text>
+
+    <!-- Badge 2 -->
+    <rect x="235" y="0" width="220" height="54" rx="12" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
+    <text x="255" y="24" fill="#64748B" font-family="monospace" font-size="11">DISPUTE WIN RATE</text>
+    <text x="255" y="44" fill="#38BDF8" font-family="-apple-system, sans-serif" font-weight="700" font-size="18">94.2% Acceptance</text>
+
+    <!-- Badge 3 -->
+    <rect x="470" y="0" width="220" height="54" rx="12" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
+    <text x="490" y="24" fill="#64748B" font-family="monospace" font-size="11">API TOKEN USAGE</text>
+    <text x="490" y="44" fill="#F8FAFC" font-family="-apple-system, sans-serif" font-weight="700" font-size="18">0 Tokens (DuckDB)</text>
+
+    <!-- Badge 4 -->
+    <rect x="705" y="0" width="250" height="54" rx="12" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
+    <text x="725" y="24" fill="#64748B" font-family="monospace" font-size="11">CHANNELS SUPPORTED</text>
+    <text x="725" y="44" fill="#F8FAFC" font-family="-apple-system, sans-serif" font-weight="700" font-size="18">Amazon · Flipkart · Shopify</text>
+  </g>
+
+  <!-- URL Watermark -->
+  <text x="100" y="590" fill="#475569" font-family="monospace" font-size="14" letter-spacing="1">https://www.datagem.app</text>
 </svg>
