@@ -96,29 +96,30 @@ def get_plans():
 @router.post("/webhook/stripe")
 async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
     """
-    Stripe Webhook processor for checkout session completion, subscription creation, and renewal.
-    Supports both real Stripe Webhook signatures and sample test simulation.
+    Stripe Webhook processor with strict cryptographic signature verification.
+    Rejects any unverified, tampered, or missing signature payloads.
     """
     payload = await request.body()
     sig_header = request.headers.get("stripe-signature")
     stripe_key = os.environ.get("STRIPE_SECRET_KEY")
     webhook_secret = os.environ.get("STRIPE_WEBHOOK_SECRET")
 
-    # If real Stripe credentials exist, verify signature
-    if stripe_key and webhook_secret and sig_header:
-        import stripe
+    if not sig_header:
+        logger.warning("Rejected Stripe webhook request: missing stripe-signature header")
+        raise HTTPException(status_code=400, detail="Missing stripe-signature header")
+
+    if not webhook_secret:
+        logger.error("Stripe webhook endpoint called but STRIPE_WEBHOOK_SECRET is not configured")
+        raise HTTPException(status_code=503, detail="Stripe webhook secret is not configured")
+
+    import stripe
+    if stripe_key:
         stripe.api_key = stripe_key
-        try:
-            event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
-        except Exception as e:
-            logger.error(f"Stripe webhook signature failure: {e}")
-            raise HTTPException(status_code=400, detail=str(e))
-    else:
-        # Fallback / Sample payload parsing for simulation
-        try:
-            event = json.loads(payload.decode('utf-8'))
-        except Exception:
-            return {"status": "skipped", "message": "No valid signature or JSON payload received"}
+    try:
+        event = stripe.Webhook.construct_event(payload, sig_header, webhook_secret)
+    except Exception as e:
+        logger.error(f"Stripe webhook signature validation failure: {e}")
+        raise HTTPException(status_code=400, detail=f"Invalid webhook signature: {str(e)}")
 
     event_type = event.get("type", "")
     data_object = event.get("data", {}).get("object", {})
@@ -135,7 +136,7 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
                 user.tier = tier
                 db.commit()
                 send_billing_receipt(customer_email, tier.capitalize(), amount, invoice_id)
-                logger.info(f"User {customer_email} upgraded to {tier} via Stripe Webhook.")
+                logger.info(f"User {customer_email} upgraded to {tier} via verified Stripe Webhook.")
 
     elif event_type in ["customer.subscription.deleted"]:
         customer_email = data_object.get("customer_email")
@@ -144,32 +145,39 @@ async def stripe_webhook(request: Request, db: Session = Depends(get_db)):
             if user:
                 user.tier = "free"
                 db.commit()
-                logger.info(f"User {customer_email} downgraded to free tier via Stripe Webhook.")
+                logger.info(f"User {customer_email} downgraded to free tier via verified Stripe Webhook.")
 
     return {"status": "success", "processed_event": event_type}
 
 @router.post("/webhook/razorpay")
 async def razorpay_webhook(request: Request, db: Session = Depends(get_db)):
     """
-    Razorpay Webhook processor for Indian UPI, Cards, and NetBanking subscriptions.
-    Supports real HMAC-SHA256 signature verification and sample test simulation.
+    Razorpay Webhook processor with strict HMAC-SHA256 signature verification.
+    Rejects any unverified, tampered, or missing signature payloads.
     """
     payload = await request.body()
     rzp_signature = request.headers.get("x-razorpay-signature")
     rzp_secret = os.environ.get("RAZORPAY_WEBHOOK_SECRET")
 
-    # If real Razorpay secret exists, verify HMAC signature
-    if rzp_secret and rzp_signature:
-        import hmac
-        import hashlib
-        expected_signature = hmac.new(
-            key=rzp_secret.encode('utf-8'),
-            msg=payload,
-            digestmod=hashlib.sha256
-        ).hexdigest()
+    if not rzp_signature:
+        logger.warning("Rejected Razorpay webhook request: missing x-razorpay-signature header")
+        raise HTTPException(status_code=400, detail="Missing x-razorpay-signature header")
 
-        if not hmac.compare_digest(expected_signature, rzp_signature):
-            raise HTTPException(status_code=400, detail="Invalid Razorpay signature")
+    if not rzp_secret:
+        logger.error("Razorpay webhook endpoint called but RAZORPAY_WEBHOOK_SECRET is not configured")
+        raise HTTPException(status_code=503, detail="Razorpay webhook secret is not configured")
+
+    import hmac
+    import hashlib
+    expected_signature = hmac.new(
+        key=rzp_secret.encode('utf-8'),
+        msg=payload,
+        digestmod=hashlib.sha256
+    ).hexdigest()
+
+    if not hmac.compare_digest(expected_signature, rzp_signature):
+        logger.error("Razorpay webhook HMAC signature mismatch")
+        raise HTTPException(status_code=400, detail="Invalid Razorpay webhook signature")
 
     try:
         data = json.loads(payload.decode('utf-8'))

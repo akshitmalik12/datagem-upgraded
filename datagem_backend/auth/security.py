@@ -10,7 +10,7 @@ else:
     load_dotenv()
 
 from datetime import datetime, timedelta, timezone
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError, jwt
 from passlib.context import CryptContext
@@ -33,11 +33,17 @@ ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 # =====================
 
+ADMIN_EMAILS = [
+    e.strip().lower() 
+    for e in os.getenv("ADMIN_EMAILS", "aakshitmalik@gmail.com,akshitmalik1203@gmail.com").split(",") 
+    if e.strip()
+]
+
 # Setup for "scrambling" passwords
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__rounds=12)
 
-# This tells FastAPI what "login door" to check for a key
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
+# This tells FastAPI what "login door" to check for a key (auto_error=False to allow HttpOnly cookies)
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token", auto_error=False)
 
 class TokenData(BaseModel):
     """The 'data' we will hide inside our 'keys' (tokens)."""
@@ -77,19 +83,30 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
     return encoded_jwt
 
 async def get_current_user(
-    db: Session = Depends(database.get_db), token: str = Depends(oauth2_scheme)
+    request: Request,
+    db: Session = Depends(database.get_db),
+    bearer_token: str | None = Depends(oauth2_scheme)
 ) -> db_models.User:
     """
-    This is the "bouncer" for our API. It checks the user's "key" (token).
-    It will raise an error if the key is bad:
-Signature Invalid: This 'key' is fake or was tampered with.
-Token Expired: This 'key' is too old.
+    Checks token from secure HttpOnly cookie first, then falls back to Authorization Bearer header.
+    Validates cryptographic signature, expiration, and user database existence.
     """
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
+    
+    # 1. Resolve token from HttpOnly cookies or Authorization header
+    token = (
+        request.cookies.get("datagem_token") 
+        or request.cookies.get("access_token") 
+        or bearer_token
+    )
+    
+    if not token:
+        raise credentials_exception
+
     try:
         payload = jwt.decode(token, JWT_SECRET_KEY, algorithms=[ALGORITHM])
         email: str = payload.get("sub")
@@ -115,5 +132,26 @@ async def get_current_active_user(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Your account has been deactivated. Please contact support."
+        )
+    return current_user
+
+def is_admin(user: db_models.User) -> bool:
+    if not user:
+        return False
+    email_clean = (user.email or "").strip().lower()
+    role_clean = getattr(user, "role", "user") or "user"
+    return email_clean in ADMIN_EMAILS or role_clean.lower() == "admin"
+
+async def get_current_admin_user(
+    current_user: db_models.User = Depends(get_current_active_user),
+) -> db_models.User:
+    """
+    Role-Based Access Control (RBAC) dependency for Super-Admin routes.
+    Rejects unauthorized, non-admin accounts with 403 Forbidden.
+    """
+    if not is_admin(current_user):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Forbidden: Super-admin access strictly required"
         )
     return current_user

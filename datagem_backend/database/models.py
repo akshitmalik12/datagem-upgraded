@@ -70,6 +70,8 @@ class User(Base):
     message_count = Column(Integer, default=0, nullable=False)
     last_message_date = Column(Date, nullable=True)
     is_active = Column(Integer, default=1)
+    is_verified = Column(Boolean, default=False, nullable=False)
+    role = Column(String, default="user", nullable=False)
 
     chat_history = relationship("ChatHistory", back_populates="owner", cascade="all, delete-orphan")
 
@@ -87,6 +89,13 @@ class ChatHistory(Base):
 
 class PasswordReset(Base):
     __tablename__ = "password_resets"
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String, index=True, nullable=False)
+    otp = Column(String, nullable=False)
+    expires_at = Column(DateTime, nullable=False)
+
+class EmailVerification(Base):
+    __tablename__ = "email_verifications"
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String, index=True, nullable=False)
     otp = Column(String, nullable=False)

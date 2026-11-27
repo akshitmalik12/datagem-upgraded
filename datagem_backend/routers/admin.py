@@ -8,9 +8,9 @@ import psutil
 from datetime import datetime, timedelta
 
 from database import database, models
-from auth.security import get_current_active_user
+from auth.security import get_current_active_user, get_current_admin_user
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(get_current_admin_user)])
 
 # Global startup timestamp for uptime calculation
 START_TIME = time.time()

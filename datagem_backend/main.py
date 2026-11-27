@@ -36,7 +36,21 @@ async def lifespan(app: FastAPI):
         db_models.Base.metadata.create_all(bind=engine)
         logger.info("Database schema initialized successfully.")
 
-        # Ensure primary admin accounts are provisioned and set to enterprise tier
+        # Safe schema migration for new security columns
+        from sqlalchemy import text
+        with engine.connect() as conn:
+            try:
+                conn.execute(text("ALTER TABLE users ADD COLUMN is_verified BOOLEAN DEFAULT 1"))
+                conn.commit()
+            except Exception:
+                pass
+            try:
+                conn.execute(text("ALTER TABLE users ADD COLUMN role VARCHAR DEFAULT 'user'"))
+                conn.commit()
+            except Exception:
+                pass
+
+        # Ensure primary admin accounts are provisioned and set to enterprise tier with admin role
         with SessionLocal() as db:
             from auth import security
             from sqlalchemy import func
@@ -53,17 +67,28 @@ async def lifespan(app: FastAPI):
                         email=clean_email,
                         hashed_password=hashed,
                         full_name="Akshit Malik",
-                        tier="enterprise"
+                        tier="enterprise",
+                        is_verified=True,
+                        role="admin"
                     )
                     db.add(new_admin)
                     db.commit()
-                    logger.info(f"Provisioned new admin account: {clean_email} (enterprise)")
+                    logger.info(f"Provisioned new admin account: {clean_email} (enterprise, verified, admin role)")
                 else:
-                    # Preserve user's existing hashed password across restarts
+                    # Preserve user's existing hashed password across restarts, ensure admin role and verified
+                    updated = False
                     if existing.tier.lower() != "enterprise":
                         existing.tier = "enterprise"
+                        updated = True
+                    if not getattr(existing, "is_verified", False):
+                        existing.is_verified = True
+                        updated = True
+                    if getattr(existing, "role", "user") != "admin":
+                        existing.role = "admin"
+                        updated = True
+                    if updated:
                         db.commit()
-                        logger.info(f"Updated {clean_email} to enterprise tier")
+                        logger.info(f"Updated {clean_email} security attributes (enterprise, verified, role=admin)")
     except Exception as e:
         logger.error(f"Non-fatal database connection warning during startup: {e}. Running in resilient mode.")
     yield

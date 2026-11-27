@@ -61,11 +61,37 @@ class UserInDB(UserBase):
     id: int
     tier: str
     is_admin: Optional[bool] = False
+    is_verified: Optional[bool] = True
     role: Optional[str] = "user"
     message_count: int = 0
 
     class Config:
         from_attributes = True
+
+class VerifyEmailRequest(BaseModel):
+    email: EmailStr
+    otp: str
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        return v.strip().lower()
+
+    @field_validator("otp")
+    @classmethod
+    def validate_otp(cls, v: str) -> str:
+        v = v.strip()
+        if not re.match(r"^\d{6}$", v):
+            raise ValueError("OTP must be exactly 6 digits")
+        return v
+
+class ResendVerificationRequest(BaseModel):
+    email: EmailStr
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, v: str) -> str:
+        return v.strip().lower()
 
 class ForgotPasswordRequest(BaseModel):
     email: EmailStr

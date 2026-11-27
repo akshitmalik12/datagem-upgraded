@@ -5,7 +5,7 @@ from email.mime.multipart import MIMEMultipart
 import random
 import string
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks, Request
+from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks, Request, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from utils.rate_limiter import enforce_rate_limit
@@ -14,7 +14,7 @@ from utils.rate_limiter import enforce_rate_limit
 from database import crud, database, models as db_models
 from auth import models as auth_models
 from auth import security
-from auth.security import get_current_active_user, get_current_user
+from auth.security import get_current_active_user, get_current_user, get_current_admin_user
 from database.models import User
 
 router = APIRouter()
@@ -36,9 +36,10 @@ def create_new_user(
     background_tasks: BackgroundTasks,
     db: Session = Depends(database.get_db)
 ):
-    """Create a new user account with rate limiting."""
+    """Create a new user account with rate limiting and automated email verification dispatch."""
     enforce_rate_limit(request, "auth_signup", max_requests=5, window_seconds=900)
-    db_user = crud.get_user_by_email(db, email=user.email)
+    clean_email = user.email.strip().lower()
+    db_user = crud.get_user_by_email(db, email=clean_email)
     if db_user:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -47,38 +48,138 @@ def create_new_user(
     
     # We scramble the password here, *before* sending it to crud.py
     hashed_password = security.get_password_hash(user.password)
-    # Assign tier: promote primary owner/admins to enterprise tier automatically
-    initial_tier = "enterprise" if is_admin_email(user.email) else "free"
+    # Assign tier and role: promote primary owner/admins to enterprise tier and admin role automatically
+    is_admin = is_admin_email(clean_email)
+    initial_tier = "enterprise" if is_admin else "free"
+    initial_role = "admin" if is_admin else "user"
 
     db_user = db_models.User(
-        email=user.email,
+        email=clean_email,
         hashed_password=hashed_password,
         full_name=user.full_name,
-        tier=initial_tier
+        tier=initial_tier,
+        role=initial_role,
+        is_verified=True if is_admin else False
     )
     
     created_user = crud.create_user(db=db, user=db_user)
     
-    # Send non-blocking Welcome Email in background task (API returns in <50ms)
+    # Generate 6-digit email verification OTP
+    verification_otp = ''.join(random.choices(string.digits, k=6))
+    expires_at = datetime.utcnow() + timedelta(minutes=15)
+    
+    db_verification = db_models.EmailVerification(
+        email=clean_email,
+        otp=verification_otp,
+        expires_at=expires_at
+    )
+    db.add(db_verification)
+    db.commit()
+
+    # Dispatch non-blocking Welcome & Verification Email via Resend in background task
     try:
-        from utils.email_utils import send_welcome_email
+        from utils.email_utils import send_email_verification, send_welcome_email
+        background_tasks.add_task(
+            send_email_verification, 
+            user_email=created_user.email, 
+            otp_code=verification_otp
+        )
         background_tasks.add_task(
             send_welcome_email, 
             user_email=created_user.email, 
             user_name=created_user.full_name or "Operator"
         )
     except Exception as e:
-        print(f"⚠️ Error scheduling background welcome email: {e}")
+        print(f"⚠️ Error scheduling background email dispatch: {e}")
     
     return created_user
+
+
+@router.post("/verify-email")
+def verify_email_endpoint(
+    payload: auth_models.VerifyEmailRequest,
+    req: Request,
+    db: Session = Depends(database.get_db)
+):
+    """Verifies a user's email address using the 6-digit OTP code."""
+    enforce_rate_limit(req, "auth_verify_email", max_requests=6, window_seconds=900)
+    from sqlalchemy import func
+    clean_email = payload.email.strip().lower()
+    clean_otp = payload.otp.strip()
+
+    record = db.query(db_models.EmailVerification).filter(
+        func.lower(func.trim(db_models.EmailVerification.email)) == clean_email,
+        db_models.EmailVerification.otp == clean_otp,
+        db_models.EmailVerification.expires_at > datetime.utcnow()
+    ).first()
+
+    if not record:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, 
+            detail="Invalid or expired verification code. Please request a new code."
+        )
+
+    user = crud.get_user_by_email(db, email=clean_email)
+    if not user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User account not found")
+
+    user.is_verified = True
+    db.delete(record)
+    db.commit()
+
+    return {"success": True, "message": "Email address verified successfully. You can now access your workspace."}
+
+
+@router.post("/resend-verification")
+def resend_verification_endpoint(
+    payload: auth_models.ResendVerificationRequest,
+    req: Request,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(database.get_db)
+):
+    """Resends a fresh 6-digit email verification OTP."""
+    enforce_rate_limit(req, "auth_resend_verification", max_requests=3, window_seconds=900)
+    clean_email = payload.email.strip().lower()
+    user = crud.get_user_by_email(db, email=clean_email)
+    if not user:
+        raise HTTPException(status_code=404, detail="No account registered with this email.")
+
+    if getattr(user, "is_verified", False):
+        return {"success": True, "message": "Your email is already verified. You can log in directly."}
+
+    # Generate fresh OTP
+    verification_otp = ''.join(random.choices(string.digits, k=6))
+    expires_at = datetime.utcnow() + timedelta(minutes=15)
+    
+    db_verification = db_models.EmailVerification(
+        email=clean_email,
+        otp=verification_otp,
+        expires_at=expires_at
+    )
+    db.add(db_verification)
+    db.commit()
+
+    try:
+        from utils.email_utils import send_email_verification
+        background_tasks.add_task(
+            send_email_verification, 
+            user_email=clean_email, 
+            otp_code=verification_otp
+        )
+    except Exception as e:
+        print(f"⚠️ Error scheduling verification resend: {e}")
+
+    return {"success": True, "message": "Verification code resent to your email address."}
 
 
 @router.post("/token", response_model=auth_models.Token)
 async def login_for_access_token(
     request: Request,
-    form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(database.get_db)
+    response: Response,
+    form_data: OAuth2PasswordRequestForm = Depends(), 
+    db: Session = Depends(database.get_db)
 ):
-    """Log in a user and return a JWT access token with brute-force defense."""
+    """Log in a user, set secure HttpOnly cookie, and return access token."""
     enforce_rate_limit(request, "auth_login", max_requests=10, window_seconds=60)
     user = crud.get_user_by_email(db, email=form_data.username) # username is the email
     
@@ -98,14 +199,28 @@ async def login_for_access_token(
     access_token = security.create_access_token(
         data={"sub": user.email}, expires_delta=access_token_expires
     )
+
+    # Set secure HttpOnly cookie to keep tokens out of localStorage
+    response.set_cookie(
+        key="datagem_token",
+        value=access_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        max_age=60 * 60 * 24 * 7,
+        path="/"
+    )
     return {"access_token": access_token, "token_type": "bearer"}
 
 
 @router.post("/login", response_model=auth_models.Token)
 async def login_json(
-    credentials: auth_models.UserLogin, request: Request, db: Session = Depends(database.get_db)
+    credentials: auth_models.UserLogin, 
+    request: Request, 
+    response: Response,
+    db: Session = Depends(database.get_db)
 ):
-    """Log in a user via JSON body and return a JWT access token with brute-force defense."""
+    """Log in a user via JSON body, set secure HttpOnly cookie, and return access token."""
     enforce_rate_limit(request, "auth_login", max_requests=10, window_seconds=60)
     user = crud.get_user_by_email(db, email=credentials.email)
     
@@ -125,7 +240,30 @@ async def login_json(
     access_token = security.create_access_token(
         data={"sub": user.email}, expires_delta=access_token_expires
     )
+
+    # Set secure HttpOnly cookie to keep tokens out of localStorage
+    response.set_cookie(
+        key="datagem_token",
+        value=access_token,
+        httponly=True,
+        secure=True,
+        samesite="none",
+        max_age=60 * 60 * 24 * 7,
+        path="/"
+    )
     return {"access_token": access_token, "token_type": "bearer"}
+
+
+@router.post("/logout")
+async def logout_endpoint(response: Response):
+    """Clears the HttpOnly authentication session cookie."""
+    response.delete_cookie(
+        key="datagem_token",
+        path="/",
+        secure=True,
+        samesite="none"
+    )
+    return {"success": True, "message": "Successfully logged out"}
 
 
 @router.get("/me", response_model=auth_models.UserInDB)
@@ -242,12 +380,9 @@ def reset_password(
 async def set_user_tier(
     email: str,
     tier: str,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(get_current_admin_user),
     db: Session = Depends(database.get_db)
 ):
-    if not is_admin_email(current_user.email):
-        raise HTTPException(status_code=403, detail="Forbidden: System admin rights required to change user tiers")
-    
     valid_tiers = ["free", "pro", "operator", "enterprise"]
     if tier.lower() not in valid_tiers:
         raise HTTPException(status_code=400, detail=f"Invalid tier. Must be one of: {', '.join(valid_tiers)}")
@@ -262,12 +397,9 @@ async def set_user_tier(
 
 @router.get("/users")
 async def get_all_users(
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(get_current_admin_user),
     db: Session = Depends(database.get_db)
 ):
-    if not is_admin_email(current_user.email):
-        raise HTTPException(status_code=403, detail="Forbidden: System admin rights required to view user list")
-    
     users = db.query(User).all()
     return [{
         "id": u.id,
@@ -281,12 +413,9 @@ async def get_all_users(
 @router.post("/suspend-user")
 async def suspend_user(
     email: str,
-    current_user: User = Depends(get_current_active_user),
+    current_user: User = Depends(get_current_admin_user),
     db: Session = Depends(database.get_db)
 ):
-    if not is_admin_email(current_user.email):
-        raise HTTPException(status_code=403, detail="Forbidden: System admin rights required to suspend users")
-    
     target_user = crud.get_user_by_email(db, email)
     if not target_user:
         raise HTTPException(status_code=404, detail="User not found")

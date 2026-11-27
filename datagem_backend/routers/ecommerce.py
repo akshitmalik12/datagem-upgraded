@@ -173,8 +173,17 @@ async def parse_seller_report(
     Parses Amazon or Flipkart Seller reports (CSV / TSV), cleans currency formatting, 
     normalizes into a standard unified schema, and provides instant financial audit metrics.
     """
+    # Validate extension whitelist
+    filename = (file.filename or "").lower()
+    if not (filename.endswith('.csv') or filename.endswith('.tsv') or filename.endswith('.txt')):
+        raise HTTPException(status_code=400, detail="Invalid file type. Only .csv, .tsv, and .txt files are supported.")
+
     try:
         content = await file.read()
+        # Enforce 50MB limit
+        if len(content) > 50 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail="File size exceeds maximum allowable limit of 50MB.")
+
         try:
             # Try utf-8 first, fallback to latin-1
             df = pd.read_csv(io.BytesIO(content), sep=None, engine='python', encoding='utf-8')

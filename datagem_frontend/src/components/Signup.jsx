@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { useAuth } from '../contexts/AuthContext';
-import { Terminal, ShieldCheck, Activity, Sparkles, CheckCircle2 } from 'lucide-react';
+import { authAPI } from '../services/api';
+import { Terminal, ShieldCheck, Activity, Sparkles, CheckCircle2, Mail, ArrowRight, RefreshCw } from 'lucide-react';
 import TechText from './TechText';
 import Lightfall from './Lightfall';
 import DataGemLogo from './DataGemLogo';
@@ -15,6 +16,11 @@ export default function Signup() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [step, setStep] = useState('form'); // 'form' | 'verify'
+  const [otp, setOtp] = useState('');
+  const [infoMsg, setInfoMsg] = useState('');
+  const [isResending, setIsResending] = useState(false);
+
   const navigate = useNavigate();
   const { signup } = useAuth();
 
@@ -32,7 +38,11 @@ export default function Signup() {
     try {
       const result = await signup(email, password, fullName);
       if (result.success) {
-        navigate('/chat');
+        if (result.user && !result.user.is_verified) {
+          setStep('verify');
+        } else {
+          navigate('/chat');
+        }
       } else {
         setError(result.error || 'Failed to create account.');
       }
@@ -40,6 +50,40 @@ export default function Signup() {
       setError(err.message || 'Cannot connect to server. Please check your backend.');
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleVerifyEmail = async (e) => {
+    e.preventDefault();
+    setError('');
+    setIsLoading(true);
+
+    try {
+      const res = await authAPI.verifyEmail(email, otp);
+      if (res.success) {
+        setInfoMsg('Email verified successfully! Redirecting...');
+        setTimeout(() => navigate('/chat'), 1000);
+      } else {
+        setError(res.detail || 'Verification failed. Please try again.');
+      }
+    } catch (err) {
+      setError(err.response?.data?.detail || err.message || 'Invalid or expired OTP code.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleResendOTP = async () => {
+    setError('');
+    setIsResending(true);
+    try {
+      await authAPI.resendVerification(email);
+      setInfoMsg('A fresh 6-digit code has been sent to your email.');
+      setTimeout(() => setInfoMsg(''), 4000);
+    } catch (err) {
+      setError(err.response?.data?.detail || 'Could not resend code. Please try again.');
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -172,71 +216,133 @@ export default function Signup() {
             </motion.div>
           )}
 
-          <form onSubmit={handleSignup} className="space-y-3.5 font-sans">
-            <div>
-              <label className="text-[11px] font-sans font-medium uppercase tracking-wider text-slate-400 block mb-1">Full Name</label>
-              <input
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                placeholder="Alex Morgan"
-                className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-2 text-xs font-sans text-slate-100 outline-none transition-all placeholder-slate-600 shadow-inner"
-              />
-            </div>
-
-            <div>
-              <label className="text-[11px] font-sans font-medium uppercase tracking-wider text-slate-400 block mb-1">Work Email</label>
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="alex@company.com"
-                className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-2 text-xs font-sans text-slate-100 outline-none transition-all placeholder-slate-600 shadow-inner"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="text-[11px] font-sans font-medium uppercase tracking-wider text-slate-400 block mb-1">Password</label>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-2 text-xs font-sans text-slate-100 outline-none transition-all placeholder-slate-600 shadow-inner"
-                />
-              </div>
-
-              <div>
-                <label className="text-[11px] font-sans font-medium uppercase tracking-wider text-slate-400 block mb-1">Confirm</label>
-                <input
-                  type="password"
-                  required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-2 text-xs font-sans text-slate-100 outline-none transition-all placeholder-slate-600 shadow-inner"
-                />
-              </div>
-            </div>
-
-            {/* Snappy Keycap Submit Button */}
-            <motion.button
-              whileHover={{ scale: 1.02, borderColor: '#0284C7' }}
-              whileTap={{ scale: 0.96, y: 1 }}
-              transition={{ duration: 0.06 }}
-              type="submit"
-              disabled={isLoading}
-              className="w-full py-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 text-xs font-sans font-bold text-slate-100 flex items-center justify-center gap-2 shadow-[0_4px_15px_rgba(0,0,0,0.6)] group transition-all mt-3"
+          {infoMsg && (
+            <motion.div 
+              initial={{ opacity: 0, y: -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-4 p-3 rounded-lg bg-emerald-950/40 border border-emerald-800 text-emerald-300 text-xs font-sans"
             >
-              <Terminal className="w-3.5 h-3.5 text-sky-400 group-hover:rotate-12 transition-transform" />
-              <span>{isLoading ? 'Creating Workspace...' : 'Create Free Account'}</span>
-              <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-sky-300 font-sans border border-slate-700 font-semibold">↵</span>
-            </motion.button>
-          </form>
+              {infoMsg}
+            </motion.div>
+          )}
+
+          {step === 'form' ? (
+            <form onSubmit={handleSignup} className="space-y-3.5 font-sans">
+              <div>
+                <label className="text-[11px] font-sans font-medium uppercase tracking-wider text-slate-400 block mb-1">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Alex Morgan"
+                  className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-2 text-xs font-sans text-slate-100 outline-none transition-all placeholder-slate-600 shadow-inner"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-sans font-medium uppercase tracking-wider text-slate-400 block mb-1">Work Email</label>
+                <input
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="alex@company.com"
+                  className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-2 text-xs font-sans text-slate-100 outline-none transition-all placeholder-slate-600 shadow-inner"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[11px] font-sans font-medium uppercase tracking-wider text-slate-400 block mb-1">Password</label>
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-2 text-xs font-sans text-slate-100 outline-none transition-all placeholder-slate-600 shadow-inner"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-sans font-medium uppercase tracking-wider text-slate-400 block mb-1">Confirm</label>
+                  <input
+                    type="password"
+                    required
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-2 text-xs font-sans text-slate-100 outline-none transition-all placeholder-slate-600 shadow-inner"
+                  />
+                </div>
+              </div>
+
+              {/* Snappy Keycap Submit Button */}
+              <motion.button
+                whileHover={{ scale: 1.02, borderColor: '#0284C7' }}
+                whileTap={{ scale: 0.96, y: 1 }}
+                transition={{ duration: 0.06 }}
+                type="submit"
+                disabled={isLoading}
+                className="w-full py-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 text-xs font-sans font-bold text-slate-100 flex items-center justify-center gap-2 shadow-[0_4px_15px_rgba(0,0,0,0.6)] group transition-all mt-3"
+              >
+                <Terminal className="w-3.5 h-3.5 text-sky-400 group-hover:rotate-12 transition-transform" />
+                <span>{isLoading ? 'Creating Workspace...' : 'Create Free Account'}</span>
+                <span className="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-sky-300 font-sans border border-slate-700 font-semibold">↵</span>
+              </motion.button>
+            </form>
+          ) : (
+            <form onSubmit={handleVerifyEmail} className="space-y-4 font-sans">
+              <div className="p-3 bg-sky-950/30 border border-sky-800/40 rounded-xl text-xs text-sky-300 flex items-start gap-2.5">
+                <Mail className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+                <span>We sent a 6-digit verification code to <strong>{email}</strong>. Check your inbox to complete activation.</span>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-sans font-medium uppercase tracking-wider text-slate-400 block mb-1">Enter 6-Digit Code</label>
+                <input
+                  type="text"
+                  maxLength={6}
+                  required
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  placeholder="123456"
+                  className="w-full bg-slate-900/90 border border-slate-700/80 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 rounded-xl px-4 py-3 text-lg font-mono tracking-widest text-center text-emerald-400 outline-none transition-all placeholder-slate-700 shadow-inner"
+                />
+              </div>
+
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.96 }}
+                type="submit"
+                disabled={isLoading || otp.length < 6}
+                className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-sans font-bold text-slate-900 flex items-center justify-center gap-2 shadow-[0_4px_15px_rgba(16,185,129,0.3)] transition-all"
+              >
+                <span>{isLoading ? 'Verifying Code...' : 'Verify & Launch Workspace'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </motion.button>
+
+              <div className="flex items-center justify-between pt-2 text-xs text-slate-400">
+                <button
+                  type="button"
+                  onClick={handleResendOTP}
+                  disabled={isResending}
+                  className="inline-flex items-center gap-1.5 hover:text-sky-300 text-slate-400 text-xs transition-colors"
+                >
+                  <RefreshCw className={`w-3 h-3 ${isResending ? 'animate-spin' : ''}`} />
+                  <span>Resend code</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStep('form')}
+                  className="text-slate-500 hover:text-slate-300 text-xs"
+                >
+                  Change email
+                </button>
+              </div>
+            </form>
+          )}
 
           <div className="mt-6 pt-4 border-t border-slate-800 text-center text-xs font-sans text-slate-500">
             Already have an account?{' '}

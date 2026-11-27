@@ -6,10 +6,12 @@ import os
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from pydantic import ValidationError
-from auth.models import UserCreate, VerifyOTPRequest, ResetPasswordRequest
+from auth.models import UserCreate, VerifyOTPRequest, ResetPasswordRequest, VerifyEmailRequest
 from data_import import validate_safe_url
 from utils.rate_limiter import SlidingWindowRateLimiter
 from auth.auth import is_admin_email
+from auth.security import is_admin
+from database import models as db_models
 from fastapi import HTTPException
 
 class TestSecurityAudit(unittest.TestCase):
@@ -36,6 +38,11 @@ class TestSecurityAudit(unittest.TestCase):
         v = VerifyOTPRequest(email="USER@test.COM", otp="123456")
         self.assertEqual(v.otp, "123456")
         self.assertEqual(v.email, "user@test.com")
+
+        # Verify email request OTP
+        ve = VerifyEmailRequest(email="Operator@DataGem.ai", otp="654321")
+        self.assertEqual(ve.otp, "654321")
+        self.assertEqual(ve.email, "operator@datagem.ai")
 
     def test_ssrf_validation(self):
         # Disallowed: Loopback
@@ -75,6 +82,13 @@ class TestSecurityAudit(unittest.TestCase):
         self.assertTrue(is_admin_email("akshitmalik1203@gmail.com"))
         self.assertFalse(is_admin_email("hacker@malicious.com"))
         self.assertFalse(is_admin_email("random_user@gmail.com"))
+
+        # Model RBAC
+        admin_user = db_models.User(email="aakshitmalik@gmail.com", role="admin")
+        self.assertTrue(is_admin(admin_user))
+
+        normal_user = db_models.User(email="customer@example.com", role="user")
+        self.assertFalse(is_admin(normal_user))
 
 if __name__ == "__main__":
     unittest.main()

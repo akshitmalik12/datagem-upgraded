@@ -11,11 +11,11 @@ class DataConnectorService:
         con = duckdb.connect(database=':memory:')
         try:
             if file_path.endswith('.csv'):
-                con.execute(f"CREATE VIEW dataset AS SELECT * FROM read_csv_auto('{file_path}')")
+                con.execute("CREATE VIEW dataset AS SELECT * FROM read_csv_auto(?)", [file_path])
             elif file_path.endswith('.parquet'):
-                con.execute(f"CREATE VIEW dataset AS SELECT * FROM read_parquet('{file_path}')")
+                con.execute("CREATE VIEW dataset AS SELECT * FROM read_parquet(?)", [file_path])
             elif file_path.endswith('.json'):
-                con.execute(f"CREATE VIEW dataset AS SELECT * FROM read_json_auto('{file_path}')")
+                con.execute("CREATE VIEW dataset AS SELECT * FROM read_json_auto(?)", [file_path])
             else:
                 raise ValueError("Unsupported file format for DuckDB streaming.")
             
@@ -30,11 +30,11 @@ class DataConnectorService:
         con = duckdb.connect(database=':memory:')
         try:
             if file_path.endswith('.csv'):
-                con.execute(f"CREATE VIEW dataset AS SELECT * FROM read_csv_auto('{file_path}')")
+                con.execute("CREATE VIEW dataset AS SELECT * FROM read_csv_auto(?)", [file_path])
             elif file_path.endswith('.parquet'):
-                con.execute(f"CREATE VIEW dataset AS SELECT * FROM read_parquet('{file_path}')")
+                con.execute("CREATE VIEW dataset AS SELECT * FROM read_parquet(?)", [file_path])
             elif file_path.endswith('.json'):
-                con.execute(f"CREATE VIEW dataset AS SELECT * FROM read_json_auto('{file_path}')")
+                con.execute("CREATE VIEW dataset AS SELECT * FROM read_json_auto(?)", [file_path])
             
             summary = con.execute("SUMMARIZE dataset").fetchdf()
             total_rows = con.execute("SELECT count(*) FROM dataset").fetchone()[0]

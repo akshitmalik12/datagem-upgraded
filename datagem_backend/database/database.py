@@ -34,6 +34,30 @@ else:
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
+def ensure_schema_migrated():
+    """Runs safe non-destructive column migrations for SQLite and PostgreSQL."""
+    from sqlalchemy import text
+    try:
+        with engine.connect() as conn:
+            try:
+                conn.execute(text("ALTER TABLE users ADD COLUMN is_verified BOOLEAN DEFAULT 1"))
+                conn.commit()
+            except Exception:
+                pass
+            try:
+                conn.execute(text("ALTER TABLE users ADD COLUMN role VARCHAR DEFAULT 'user'"))
+                conn.commit()
+            except Exception:
+                pass
+    except Exception as e:
+        logger.warning(f"Schema migration notice: {e}")
+
+# Run non-destructive column checks
+try:
+    ensure_schema_migrated()
+except Exception:
+    pass
+
 def get_db():
     db = SessionLocal()
     try:

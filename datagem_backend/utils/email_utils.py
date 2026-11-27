@@ -108,6 +108,15 @@ def send_welcome_email(user_email: str, user_name: str = ""):
     html = render_template("welcome.html", context)
     return send_transactional_email(user_email, subject, html)
 
+def send_email_verification(user_email: str, otp_code: str):
+    """Sends 6-digit OTP verification code for new user onboarding."""
+    subject = "Verify your DataGem Account"
+    context = {
+        "otp_code": otp_code
+    }
+    html = render_template("email_verification.html", context)
+    return send_transactional_email(user_email, subject, html)
+
 def send_password_reset_email(user_email: str, otp_code: str):
     """Sends OTP verification code for password reset."""
     subject = "Your DataGem Verification Code"

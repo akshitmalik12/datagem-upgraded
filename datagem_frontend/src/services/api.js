@@ -7,8 +7,18 @@ export const API_BASE_URL = import.meta.env.VITE_API_URL || (
     : 'http://127.0.0.1:8001'
 );
 
+// In-memory token store to keep tokens out of localStorage
+let inMemoryToken = null;
+
+export const setAuthToken = (token) => {
+  inMemoryToken = token;
+};
+
+export const getAuthToken = () => inMemoryToken;
+
 const api = axios.create({
   baseURL: API_BASE_URL,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -17,9 +27,9 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+    // Rely on secure HttpOnly cookies, or in-memory token fallback
+    if (inMemoryToken) {
+      config.headers.Authorization = `Bearer ${inMemoryToken}`;
     }
     return config;
   },
@@ -39,10 +49,27 @@ api.interceptors.response.use(
 export const authAPI = {
   login: async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
+    if (res.data?.access_token) {
+      setAuthToken(res.data.access_token);
+    }
     return res.data;
   },
   signup: async (email, password, fullName) => {
     const res = await api.post('/auth/signup', { email, password, full_name: fullName });
+    return res.data;
+  },
+  logout: async () => {
+    try {
+      await api.post('/auth/logout');
+    } catch (e) {}
+    setAuthToken(null);
+  },
+  verifyEmail: async (email, otp) => {
+    const res = await api.post('/auth/verify-email', { email, otp });
+    return res.data;
+  },
+  resendVerification: async (email) => {
+    const res = await api.post('/auth/resend-verification', { email });
     return res.data;
   },
   getMe: async () => {
@@ -68,20 +95,12 @@ export const chatAPI = {
   getHistory: () => api.get('/chat/history'),
   clearHistory: () => api.delete('/chat/history'),
   streamChat: async (message, image = null, dataset = null, datasetPath = null, connectionString = null, sessionId = 'default') => {
-    const token = localStorage.getItem('token');
     const headers = {
       'Content-Type': 'application/json',
     };
-    if (token) {
-      headers['Authorization'] = `Bearer ${token}`;
+    if (inMemoryToken) {
+      headers['Authorization'] = `Bearer ${inMemoryToken}`;
     }
-
-    try {
-      const customKeys = JSON.parse(localStorage.getItem('datagem_custom_keys') || '{}');
-      if (customKeys.groq) headers['X-Groq-API-Key'] = customKeys.groq;
-      if (customKeys.gemini) headers['X-Gemini-API-Key'] = customKeys.gemini;
-      if (customKeys.openrouter) headers['X-OpenRouter-API-Key'] = customKeys.openrouter;
-    } catch (e) {}
 
     const payload = {
       message,
@@ -94,6 +113,7 @@ export const chatAPI = {
 
     const response = await fetch(`${API_BASE_URL}/chat`, {
       method: 'POST',
+      credentials: 'include',
       headers,
       body: JSON.stringify(payload),
     });
@@ -127,10 +147,6 @@ export const voiceApi = {
     const formData = new FormData();
     formData.append('audio', audioBlob, 'recording.webm');
     const headers = { 'Content-Type': 'multipart/form-data' };
-    try {
-      const customKeys = JSON.parse(localStorage.getItem('datagem_custom_keys') || '{}');
-      if (customKeys.groq) headers['X-Groq-API-Key'] = customKeys.groq;
-    } catch (e) {}
     const res = await api.post('/voice/transcribe', formData, {
       headers,
     });
